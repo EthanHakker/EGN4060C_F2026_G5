@@ -180,7 +180,7 @@ class robot:
             if True: #not (theta<=20 and theta>=16):
                 rad = (theta)*math.pi/180
                 curD = self.dist(self.o_true+(theta-0)*math.pi/180)
-                if curD<0.5: print("dist at",(theta-0)%360,"is: ",curD)
+                print("dist at",(theta-0)%360,"is: ",curD)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
                     if map_val==-1: break
@@ -222,8 +222,8 @@ class robot:
 
     def find(self):
         s = 1
-        x = round(self.x+math.sin(self.o_true)*5)
-        y = round(self.y+math.cos(self.o_true)*5)
+        x = round(self.x*detail+math.sin(self.o_true)*5)
+        y = round(self.y*detail+math.cos(self.o_true)*5)
         while s<size*detail:
             X = max(1,min(size*detail-2,x+s))
             Y = max(1,min(size*detail-2,y))
@@ -294,8 +294,8 @@ class robot:
         #time_arr = [0, 0, 0, 0]
         if x1<0 or y1<0: return [[x0, y0]]
         ni=1
-        x0 = round(self.x)
-        y0 = round(self.y)
+        x0 = round(self.x*detail)
+        y0 = round(self.y*detail)
         opn = [A_node(x0,y0,None, 0, h(x1-x0,y1-y0))]
         clsd = []
         while len(opn)!=0:
