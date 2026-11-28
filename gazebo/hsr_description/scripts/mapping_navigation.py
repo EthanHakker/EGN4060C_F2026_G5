@@ -102,7 +102,7 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for((du)/v, during=lambda: self.node.cmd.publish(tw))
+        self.node.spin_for((du/detail)/v, during=lambda: self.node.cmd.publish(tw))
         self.v = 0.0
         
 
@@ -423,7 +423,7 @@ class robot:
         self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
-        self.compute_shape()
+        #self.compute_shape()
         print("pos: x: ",self.x,", y: ",self.y)
         if self.done:
             #print("done")
