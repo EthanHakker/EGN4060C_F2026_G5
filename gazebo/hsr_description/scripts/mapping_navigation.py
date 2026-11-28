@@ -112,15 +112,15 @@ class robot:
         try:
             t = self.buf.lookup_transform( 'map', 'base_link', rclpy.time.Time(), timeout=rclpy.duration.Duration(seconds=0.2))
 
-            x = t.transform.translation.x 
-            y = t.transform.translation.y
+            self.x = t.transform.translation.x + 0.5*size
+            self.y = t.transform.translation.y + 0.5*size
 
             q = t.transform.rotation
-            yaw_rad = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_euler('zyx',degrees=False)[0]
-            return [x, y, yaw_rad]
+            self.o_true = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_euler('zyx',degrees=False)[0]
+            #return [x, y, yaw_rad]
         except TransformException as ex:
-            self.get_logger().warn(f'Could not get transform: {ex}')
-            return None
+            self.node.get_logger().warn(f'Could not get transform: {ex}')
+            #return None
         
 
     def forward(self, du, v):
@@ -144,9 +144,10 @@ class robot:
         self.o = self.o%(2.0*math.pi)
         print("angle: ", self.o)
 
-        o0 = self.node.last["/odom"]
-        self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
-        self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
+        self.getpos()
+        #o0 = self.node.last["/odom"]
+        #self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
+        #self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
@@ -158,7 +159,8 @@ class robot:
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
-                self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
+                self.getpos()
+                #self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
@@ -450,10 +452,7 @@ class robot:
         #o0 = n.last["/odom"]
         #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
         #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
-        pos = self.get_pos()
-        self.x = pos[0]
-        self.y = pos[1]
-        self.o_true = pos[2]
+        self.getpos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         #self.compute_shape()
@@ -527,10 +526,7 @@ class robot:
         #o0 = n.last["/odom"]
         #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
         #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
-        pos = self.get_pos()
-        self.x = pos[0]
-        self.y = pos[1]
-        self.o_true = pos[2]
+        self.getpos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         self.compute_shape()
