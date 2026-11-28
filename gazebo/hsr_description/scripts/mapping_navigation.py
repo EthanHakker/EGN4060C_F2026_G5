@@ -110,7 +110,7 @@ class robot:
 
     def get_pos(self):
         try:
-            t = self.buf.lookup_transform( 'map', 'base_link', rclpy.time.Time(), timeout=rclpy.duration.Duration(seconds=0.2))
+            t = self.node.tf_buffer.lookup_transform( 'map', 'base_link', rclpy.time.Time(), timeout=rclpy.duration.Duration(seconds=0.2))
 
             self.x = t.transform.translation.x + 0.5*size
             self.y = t.transform.translation.y + 0.5*size
@@ -573,154 +573,116 @@ class Smoke(Node):
             self.create_subscription(typ, topic, lambda m, t=topic: self.last.__setitem__(t, m), qos)
         self.cmd = self.create_publisher(Twist, "/cmd_vel", 10)
         self.pan = self.create_publisher(Float64, "/camera_pan/cmd_pos", 10)
-        self.map_array = None
-        self.map_info = None
-        self.goal = None
-        self.goal_sent = False
-        self.tf_buffer = Buffer()
-        self.tf_listenner = TransformListener(self.tf_buffer, self)
-
-        self.map_sub = self.create_subscription(
-            OccupancyGrid,
-            '/map',
-            self.map_callback,
-            10
-        )
-
         path_qos = QoSProfile(
             depth=1,
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL
         )
-
-        self.path_pub = self.create_publisher(
+        self.path_sub = self.create_subscription(
             Path,
             '/planned_path',
+            self.path_callback,
             path_qos
         )
-
-        self.goal_reached_sub = self.create_subscription(
-            Bool,
-            '/goal_reached',
-            self.goal_reached_callback,
-            10
+        
+        self.vel_pub = self.create_publisher(
+            Twist,
+            '/cmd_vel',
+            qos_profile=10
         )
+
+        self.goal_reached_pub = self.create_publisher(Bool, '/goal_reached', 10)
+        self.goal_completed = True
 
         self.rate = self.create_rate(10)
 
-        self.astar_refresh_timer = self.create_timer(2.0, self.astar_callback)
+        self.waypoints = []
+        self.current_idx = 0
+        self.control_timer = self.create_timer(0.05, self.control_loop)  # 20 Hz
 
+        self.tf_buffer = Buffer()
+        self.tf_listenner = TransformListener(self.tf_buffer, self)
 
-    def map_callback(self, msg: OccupancyGrid):    
-        width = msg.info.width
-        height = msg.info.height
-        self.map_info = msg.info
-        
-        self.map_array = np.array(
-            msg.data,
-            dtype=np.int8
-        ).reshape((height, width))
+        self.Kp_linear = 0.8
+        self.Kp_angular = 1.2
 
-        self.get_logger().info('Map received...')
+    def path_callback(self, msg: Path):
+        # Extract (x, y) coordinates from PoseStamped array
+        self.waypoints = [
+            (p.pose.position.x, p.pose.position.y) for p in msg.poses
+        ]
+        self.current_idx = 0
+        self.goal_completed = False
+        self.get_logger().info(f'Received new path with {len(self.waypoints)} goals.')
 
-    def convert_map_coord_to_grid(self, coord_x, coord_y):
-        grid_coord_x = int((coord_x - self.map_info.origin.position.x) / self.map_info.resolution)
-        grid_coord_y = int((coord_y - self.map_info.origin.position.y) / self.map_info.resolution)
-        return (grid_coord_x, grid_coord_y)
+    def control_loop(self):
+        if not self.waypoints or self.current_idx >= len(self.waypoints):
+            self.stop()
+            if not self.goal_completed:
+                msg = Bool()
+                msg.data = True
+                self.goal_reached_pub.publish(msg)
+                self.goal_completed = True
+            return
 
-    def convert_grid_coord_to_map(self, coord_x, coord_y):
-        map_coord_x = (coord_x + 0.5) * self.map_info.resolution + self.map_info.origin.position.x
-        map_coord_y = (coord_y + 0.5) * self.map_info.resolution + self.map_info.origin.position.y
-        return (map_coord_x, map_coord_y)
+        target_x, target_y = self.waypoints[self.current_idx]
+        pose = self.get_current_robot_pose('map', 'baselink')
+        if pose is None:
+            pose = self.get_current_robot_pose('map', 'base_link')
+        if pose is None:
+            pose = self.get_current_robot_pose('map', 'base_link')
+        if pose is None:
+            pose = self.get_current_robot_pose('map', 'base_link')
+        x, y, yaw_deg = pose    
+        distance_to_goal = sqrt((target_x - x)**2 + (target_y - y)**2)
+        desired_angle = atan2(target_y - y, target_x - x)
+        desired_angle_deg = math.degrees(desired_angle)
+        error_deg = (desired_angle_deg - yaw_deg + 180.0) % 360.0 - 180.0
+        if distance_to_goal < 0.15:
+            self.current_idx = self.current_idx + 1
+        else:
+            move_cmd = Twist()
+            # TODO: Calculate the linear velocity based on the distance error
+            heading_scale = max(0.0, math.cos(math.radians(error_deg)))
+            move_cmd.linear.x = distance_to_goal * self.Kp_linear * heading_scale
+
+            # TODO: Calculate the angular velocity based on the angle error
+            move_cmd.angular.z = radians(error_deg) * self.Kp_angular
+
+            # Limit the velocities for safety (max linear and angular speed)
+            move_cmd.linear.x = max(0.0, min(move_cmd.linear.x, 0.3))  # Max linear speed: 0.3 m/s
+            move_cmd.angular.z = max(-0.5, min(move_cmd.angular.z, 0.5))  # Max angular speed: 0.2rad/s
+
+            # Publish the velocity command to move the robot
+            self.vel_pub.publish(move_cmd)
+            self.get_logger().info(f"linear velocity: {move_cmd.linear.x}")
+            self.get_logger().info(f"angular velocity: {move_cmd.angular.z}") 
+
 
     def get_current_robot_pose(self, target_frame='map', source_frame='base_link'):
         try:
             t = self.tf_buffer.lookup_transform(
                 target_frame,
                 source_frame,
-                rclpy.time.Time()
+                rclpy.time.Time(),
+                timeout=rclpy.duration.Duration(seconds=0.2)
             )
 
             x = t.transform.translation.x 
             y = t.transform.translation.y
 
             q = t.transform.rotation
-            yaw = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_euler('zyx')[0]
-            yaw_deg = degrees(yaw)
-
-            
-            return x, y, yaw, yaw_deg
+            yaw_deg = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_euler('zyx',degrees=True)[0]
+            return x, y, yaw_deg    
         except TransformException as ex:
             self.get_logger().warn(f'Could not get transform: {ex}')
             return None
 
-    def send_path(self, new_path, frame_id='map'):
-        waypoints = []
-        for item in new_path:
-            x_coord, y_coord = item
-            waypoints.append(self.convert_grid_coord_to_map(x_coord, y_coord))
-
-        path_msg = Path()
-        now = self.get_clock().now().to_msg()
-        path_msg.header.stamp = now
-        path_msg.header.frame_id = frame_id
-
-        for x, y in waypoints:
-            pose = PoseStamped()
-            pose.header.stamp = now
-            pose.header.frame_id = frame_id
-            pose.pose.position.x = float(x)
-            pose.pose.position.y = float(y)
-            pose.pose.position.z = 0.0
-            pose.pose.orientation.w = 1.0  # Neutral orientation (yaw = 0)
-            path_msg.poses.append(pose)
-
-        self.path_pub.publish(path_msg)            
-        self.get_logger().info(f'Published path')
-
-    def astar_callback(self):
-        if self.goal_sent is True or self.map_array is None:
-            return
-
-        pose = self.get_current_robot_pose('map', 'base_link') 
-        if pose is None:
-            pose = self.get_current_robot_pose('map', 'base_link')
-        if pose is None:
-            pose = self.get_current_robot_pose('map', 'base_link')
-        if pose is None:
-            pose = self.get_current_robot_pose('map', 'base_link')        
-        grid_x, grid_y, yaw, yaw_deg = pose
-        self.get_logger().info(f'Current pose: x = {grid_x}, y = {grid_y}, yaw = {yaw}')
-        start = self.convert_map_coord_to_grid(grid_x, grid_y)
-        goal = self.goal
-        path = self.run_astar(self.map_array ,start, goal)
-
-#        path = [
-#            (0.0, 0.0),
-#            (0.5, 0.0),
-#            (0.5, 0.5),
-#            (0.0, 0.5),
-#            (0.0, 0.0)
-#        ]
-
-        self.send_path(path, 'map')
-        self.goal_sent = True
-
-    def run_astar(self, map, start, end):
-        waypoints = []
-        # A* code goes here
-        return waypoints
-        # waypoints should be list of tuples ex [(x, y), (x, y), ...]
-        # start and goal are tuples (x_coord, y_coord)
-
-    def select_new_goal(self):
-        # code to select new goal to go to goes here.
-        dummy = None
-
-    def goal_reached_callback(self, msg: Bool):
-        if msg.data:
-            self.get_logger().info('Follower reports goal reached.')
-            self.goal_sent = False
+    def stop(self):
+        stop_cmd = Twist()
+        stop_cmd.linear.x = 0.0
+        stop_cmd.angular.z = 0.0
+        self.vel_pub.publish(stop_cmd)
 
     def spin_for(self, sim_seconds, during=None, wall_timeout=None):
         """Spin until `sim_seconds` of simulation time have elapsed (robust to slow sims)."""
