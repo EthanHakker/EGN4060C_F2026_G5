@@ -111,8 +111,8 @@ class robot:
         if y==self.y:
             if x<self.x: self.o = -math.pi*0.5
             else: self.o = math.pi*0.5
-        elif y>self.y: self.o = math.atan((x-self.x)/(y-self.y))
-        else: self.o = (math.atan((x-self.x)/(y-self.y))+math.pi)
+        elif y>self.y: self.o = math.atan((x-self.x)/(y-self.y))+math.pi
+        else: self.o = (math.atan((x-self.x)/(y-self.y)))
         self.o = self.o%(2.0*math.pi)
 
         o0 = self.node.last["/odom"]
