@@ -144,7 +144,7 @@ class robot:
         self.o = self.o%(2.0*math.pi)
         print("angle: ", self.o)
 
-        self.getpos()
+        self.get_pos()
         #o0 = self.node.last["/odom"]
         #self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
         #self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
@@ -159,7 +159,7 @@ class robot:
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
-                self.getpos()
+                self.get_pos()
                 #self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
@@ -452,7 +452,7 @@ class robot:
         #o0 = n.last["/odom"]
         #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
         #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
-        self.getpos()
+        self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         #self.compute_shape()
@@ -526,7 +526,7 @@ class robot:
         #o0 = n.last["/odom"]
         #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
         #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
-        self.getpos()
+        self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         self.compute_shape()
