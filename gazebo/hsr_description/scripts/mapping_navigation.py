@@ -369,7 +369,9 @@ class robot:
                     self.mode = 0
         tw = Twist()
         if abs(d_o)>0.1:
+            print("test1:")
             while abs(d_o)>0.1:
+                print("    - d_o: ", d_o)
                 tw.angular.z = -d_o/abs(d_o)
                 tw.linear.x = 0.0
                 n.cmd.publish(tw)
