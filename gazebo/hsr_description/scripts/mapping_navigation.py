@@ -48,6 +48,7 @@ class A_node:
 
     def path(self):
         if self.parent==None: return [[self.x,self.y]]
+        cv.create_line((self.x+0.5)*usize, (self.y+0.5)*usize, (self.parent.x+0.5)*usize, (self.parent.y+0.5)*usize, fill='green', width=3, tags="front")
         return self.parent.path() + [[self.x,self.y]]
 
 def h(dx,dy):
@@ -136,9 +137,9 @@ class robot:
         
         
     def goto(self, x, y):
-        self.lookat(x,y)
+        self.lookat(x/detail,y/detail)
         
-        self.forward(math.sqrt(math.pow(x-self.x,2)+math.pow(y-self.y,2)),0.1)
+        self.forward(math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)),0.3)
 
     #def val_dist(self, du, o):
     #    x = int(self.x+math.sin(self.o_true+o)*du*detail)
@@ -148,20 +149,20 @@ class robot:
     #    return 0
 
     def map_dist(self, du, o):
-        x = int(self.x+math.sin(self.o_true+o)*du)
-        y = int(self.y+math.cos(self.o_true+o)*du)
+        x = int((self.x+math.sin(self.o_true+o)*du)*detail)
+        y = int((self.y+math.cos(self.o_true+o)*du)*detail)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return -1
         return self.map_arr[x][y]
 
     def nav_dist(self, du, o):
-        x = int(self.x+math.sin(self.o_true+o)*du*detail)
-        y = int(self.y+math.cos(self.o_true+o)*du*detail)
+        x = int((self.x+math.sin(self.o_true+o)*du)*detail)
+        y = int((self.y+math.cos(self.o_true+o)*du)*detail)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return -1
         return self.nav_arr[x][y]
 
     def map_add(self, du, o, val):
-        x = int(self.x+math.sin(self.o_true+o)*du*detail)
-        y = int(self.y+math.cos(self.o_true+o)*du*detail)
+        x = int((self.x+math.sin(self.o_true+o)*du)*detail)
+        y = int((self.y+math.cos(self.o_true+o)*du)*detail)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return
         self.map_arr[x][y] = val
     
@@ -176,23 +177,23 @@ class robot:
 
     def map_area(self):
         for theta in range(360):
-            if not (theta<=183 and theta>=175):
+            if not (theta<=184 and theta>=175):
                 rad = (theta)*math.pi/180
                 curD = self.dist(self.o_true+rad)*detail
-                for n in range(int(curD)):
-                    map_val = self.map_dist(n,rad)
+                for n in range(int(curD*detail)):
+                    map_val = self.map_dist(n/detail,rad)
                     if map_val==-1: break
                     temp_val = 0
-                    if n==int(curD)-1: temp_val = 1
+                    if n==int(curD*detail)-1: temp_val = 1
                     
                     if map_val==0:
-                        if temp_val==0: self.map_add(n,rad, 1)
+                        if temp_val==0: self.map_add(n/detail,rad, 1)
                         else:
-                            self.map_add(n,rad, 2)
+                            self.map_add(n/detail,rad, 2)
                             break
                     else:
                         if temp_val!=0:
-                            self.map_add(n,rad, map_val+1)
+                            self.map_add(n/detail,rad, map_val+1)
                             break
                 
     
