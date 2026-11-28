@@ -179,7 +179,7 @@ class robot:
         for theta in range(360):
             if True: #not (theta<=20 and theta>=16):
                 rad = (theta)*math.pi/180
-                curD = self.dist(self.o_true+(theta+18)*math.pi/180)
+                curD = self.dist(self.o_true+(theta+0)*math.pi/180)
                 #print("dist at",theta,"is: ",curD)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
@@ -214,11 +214,12 @@ class robot:
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
             self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
+        self.o_true = yaw_of(self.node.last["/odom"])
             
         for theta in range(360):
             if True: #not (theta<=20 and theta>=16):
                 rad = (theta)*math.pi/180
-                curD = self.dist(self.o_true+(theta-18)*math.pi/180)
+                curD = self.dist(self.o_true+(theta+0)*math.pi/180)
                 #print("dist at",theta,"is: ",curD)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
