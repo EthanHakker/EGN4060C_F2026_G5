@@ -71,7 +71,7 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        n.spin_for(du*detail/v, during=lambda: n.cmd.publish(tw))
+        self.node.spin_for(du*detail/v, during=lambda: self.node.cmd.publish(tw))
         self.v = 0.0
         
 
@@ -84,9 +84,9 @@ class robot:
         else: self.o = (math.atan((x-self.x)/(y-self.y))+math.pi)
         self.o = self.o%(2.0*math.pi)
 
-        o0 = n.last["/odom"]
+        o0 = self.node.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
-        self.o_true = yaw_of(n.last["/odom"])
+        self.o_true = yaw_of(self.node.last["/odom"])
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
@@ -97,12 +97,12 @@ class robot:
                 tw.angular.z = d_o/abs(d_o)
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
-                n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
-                self.o_true = yaw_of(n.last["/odom"])
+                self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
+                self.o_true = yaw_of(self.node.last["/odom"])
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
-            n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
+            self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
         
         
     def goto(self, x, y):
@@ -144,23 +144,24 @@ class robot:
 
     def map_area(self):
         for theta in range(360):
-            rad = theta*math.pi/180
-            curD = self.dist(self.o_true+rad)*detail
-            for n in range(int(curD)):
-                map_val = self.map_dist(n,theta*math.pi/180)
-                if map_val==-1: break
-                temp_val = 0
-                if n==int(curD)-1: temp_val = 1
-                
-                if map_val==0:
-                    if temp_val==0: self.map_add(n,theta*math.pi/180, 1)
+            if theta>3 and theta<355:
+                rad = theta*math.pi/180
+                curD = self.dist(self.o_true+rad)*detail
+                for n in range(int(curD)):
+                    map_val = self.map_dist(n,theta*math.pi/180)
+                    if map_val==-1: break
+                    temp_val = 0
+                    if n==int(curD)-1: temp_val = 1
+                    
+                    if map_val==0:
+                        if temp_val==0: self.map_add(n,theta*math.pi/180, 1)
+                        else:
+                            self.map_add(n,theta*math.pi/180, 2)
+                            break
                     else:
-                        self.map_add(n,theta*math.pi/180, 2)
-                        break
-                else:
-                    if temp_val!=0:
-                        self.map_add(n,theta*math.pi/180, map_val+1)
-                        break
+                        if temp_val!=0:
+                            self.map_add(n,theta*math.pi/180, map_val+1)
+                            break
                 
     
     def update_nav(self):
