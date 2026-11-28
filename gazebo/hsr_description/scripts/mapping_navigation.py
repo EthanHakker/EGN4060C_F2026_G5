@@ -25,8 +25,8 @@ window_size = 750
 cv = tk.Canvas(root, width=window_size, height=window_size, bg='white')
 cv.pack(anchor=tk.CENTER, expand=True)
 
-size = 20
-detail = 6
+size = 16
+detail = 4
 grid = [[0 for n in range(size*detail)] for m in range(size*detail)]
 dt = 1
 t=0
@@ -177,9 +177,10 @@ class robot:
 
     def map_area(self):
         for theta in range(360):
-            if not (theta<=184 and theta>=175):
+            if True: #not (theta<=184 and theta>=175):
                 rad = (theta)*math.pi/180
                 curD = self.dist(self.o_true+rad)*detail
+                if curD<0.5: print(theta)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
                     if map_val==-1: break
