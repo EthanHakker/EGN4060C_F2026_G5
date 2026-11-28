@@ -102,17 +102,17 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for((du/detail)/v, during=lambda: self.node.cmd.publish(tw))
+        self.node.spin_for((du/10)/v, during=lambda: self.node.cmd.publish(tw))
         self.v = 0.0
         
 
     def lookat(self, x, y):
         if self.x==x and self.y==y: return
         if y==self.y:
-            if x<self.x: self.o = -math.pi*0.5
-            else: self.o = math.pi*0.5
-        elif y>self.y: self.o = math.atan((x-self.x)/(y-self.y))+math.pi
-        else: self.o = (math.atan((x-self.x)/(y-self.y)))
+            if x<self.x: self.o = math.pi
+            else: self.o = 0.0
+        elif x<self.x: self.o = math.atan((y-self.y)/(x-self.x))+math.pi
+        else: self.o = (math.atan((y-self.y)/(x-self.x)))
         self.o = self.o%(2.0*math.pi)
         print("angle: ", self.o)
 
