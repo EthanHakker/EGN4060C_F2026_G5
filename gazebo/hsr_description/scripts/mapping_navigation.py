@@ -84,8 +84,8 @@ class robot:
         self.shape = cv.create_polygon(self.points,fill='blue',tags="front")
 
     def compute_shape(self):
-        x = self.x+0.5
-        y = self.y+0.5
+        x = self.x*detail+0.5
+        y = self.y*detail+0.5
         o = self.o
         self.points = [((x+0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)-0.5*math.sin(o))*usize),
             ((x-0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)+0.5*math.sin(o))*usize),
@@ -148,8 +148,8 @@ class robot:
     #    return 0
 
     def map_dist(self, du, o):
-        x = int(self.x+math.sin(self.o_true+o)*du*detail)
-        y = int(self.y+math.cos(self.o_true+o)*du*detail)
+        x = int(self.x+math.sin(self.o_true+o)*du)
+        y = int(self.y+math.cos(self.o_true+o)*du)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return -1
         return self.map_arr[x][y]
 
@@ -170,11 +170,13 @@ class robot:
         #    if self.val_dist(n*0.2,o)==1: return n*0.2
         #return 0
         s = self.node.last["/scan"]
-        return s.ranges[int(math.degrees((o-math.pi)%(2*math.pi)))]
+        dist = s.ranges[int(math.degrees((o-math.pi)%(2*math.pi)))]
+        if dist>self.vision return 0.0
+        return dist
 
     def map_area(self):
         for theta in range(360):
-            if theta>3 and theta<355:
+            if not (theta<=183 and theta>=175):
                 rad = (theta)*math.pi/180
                 curD = self.dist(self.o_true+rad)*detail
                 for n in range(int(curD)):
