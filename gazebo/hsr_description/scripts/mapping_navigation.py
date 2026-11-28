@@ -26,7 +26,7 @@ cv = tk.Canvas(root, width=window_size, height=window_size, bg='white')
 cv.pack(anchor=tk.CENTER, expand=True)
 
 size = 16
-detail = 4
+detail = 6
 grid = [[0 for n in range(size*detail)] for m in range(size*detail)]
 dt = 1
 t=0
@@ -177,10 +177,10 @@ class robot:
 
     def map_area(self):
         for theta in range(360):
-            if True: #not (theta<=184 and theta>=175):
+            if True: #not (theta<=20 and theta>=16):
                 rad = (theta)*math.pi/180
-                curD = self.dist(self.o_true+rad)
-                if curD<0.5: print(theta)
+                curD = self.dist(self.o_true+(theta-0)*math.pi/180)
+                if curD<0.5: print("dist at",(theta-0)%360,"is: ",curD)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
                     if map_val==-1: break
@@ -378,7 +378,7 @@ class robot:
         d_tr = 0
         n = self.node
         o0 = n.last["/odom"]
-        self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
+        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
         self.o_true = yaw_of(n.last["/odom"])
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
