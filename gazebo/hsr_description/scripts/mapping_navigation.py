@@ -125,7 +125,7 @@ class robot:
         if abs(d_o)>0.1:
             print("turning - d_o: ", d_o)
             while abs(d_o)>0.1:
-                tw.angular.z = d_o/abs(d_o)
+                tw.angular.z = -d_o/abs(d_o)
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
