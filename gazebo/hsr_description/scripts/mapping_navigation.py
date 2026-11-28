@@ -3,6 +3,7 @@
 Test of mapping and navigation
 """
 
+import tkinter as tk
 import math, struct, sys, time, zlib
 import rclpy
 from rclpy.node import Node
@@ -16,13 +17,25 @@ EXPECTED_JOINTS = {"front_left_wheel_joint", "front_right_wheel_joint", "rear_le
                    "rear_right_wheel_joint", "camera_pan_joint"}
 
 # ------------ mapping and navigation ------------ #
+root = tk.Tk()
+root.geometry('800x800')
+root.title('Canvas Demo')
+
+window_size = 750
+cv = tk.Canvas(root, width=window_size, height=window_size, bg='white')
+cv.pack(anchor=tk.CENTER, expand=True)
 
 size = 20
 detail = 6
-#grid = [[0 for n in range(size*)] for m in range(size)]
+grid = [[0 for n in range(size*detail)] for m in range(size*detail)]
 dt = 1
 t=0
 remap = 0
+
+usize = window_size/(size*detail)
+
+vis_grid = [[cv.create_rectangle(n*usize, m*usize, (n+1)*usize, (m+1)*usize, fill='black', tags="back") for n in range(size*detail)] for m in range(size*detail)]
+
 
 class A_node:
     def __init__(self, x, y, parent, g, h):
@@ -63,6 +76,23 @@ class robot:
         self.done = False
         self.map_arr = map_arr #[[0 for n in range(size)] for m in range(size)]
         self.nav_arr = nav_arr #[[0 for n in range(size)] for m in range(size)]
+        self.points = [((x+0.5)*usize, (y+0.5)*usize),
+            ((x+1.5)*usize, (y+0.5)*usize),
+            ((x+1.5)*usize, (y+1.5)*usize),
+            ((x+1)*usize, (y+2.0)*usize),
+            ((x+1.5)*usize, (y+1.5)*usize)]
+        self.shape = cv.create_polygon(self.points,fill='blue',tags="front")
+
+    def compute_shape(self):
+        x = self.x+0.5
+        y = self.y+0.5
+        o = self.o
+        self.points = [((x+0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)-0.5*math.sin(o))*usize),
+            ((x-0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)+0.5*math.sin(o))*usize),
+            ((x-0.5*math.cos(o)+0.5*math.sin(o))*usize, (y+0.5*math.cos(o)+0.5*math.sin(o))*usize),
+            ((x+1.0*math.sin(o))*usize, (y+1.0*math.cos(o))*usize),
+            ((x+0.5*math.cos(o)+0.5*math.sin(o))*usize, (y+0.5*math.cos(o)-0.5*math.sin(o))*usize)]
+        cv.coords(self.shape, self.points)
 
     def forward(self, du, v):
         global t
@@ -175,6 +205,7 @@ class robot:
                         nav_val = self.nav_arr[X][Y]
                         if map_val==1 and nav_val==0:
                             self.nav_arr[X][Y] = 1
+                            cv.itemconfig(vis_grid[Y][X],fill='white')
                         elif map_val>1:
                             for a in range(5):
                                 for b in range(5):
@@ -182,6 +213,7 @@ class robot:
                                         A=int(max(0,min(size*detail-1,X+a-2)))
                                         B=int(max(0,min(size*detail-1,Y+b-2)))
                                         self.nav_arr[A][B] = -1
+                                        cv.itemconfig(vis_grid[B][A],fill='red')
 
 
     def find(self):
@@ -402,6 +434,7 @@ class robot:
                     self.goto(self.pth[0][0],self.pth[0][1])
                     self.nd += 1
                     self.mode = 0
+        self.compute_shape()
 
         #tw = Twist()
         #if abs(d_o)>0.1:
@@ -571,6 +604,9 @@ def main():
     R = robot(1,0.0,0.0,yaw_of(o2),8.0,n)
     while 1:
         R.map()
+        cv.tag_lower("wall")
+        cv.tag_lower("back")
+        cv.update()
         if R.done: break
     
     n.destroy_node(); rclpy.shutdown()
