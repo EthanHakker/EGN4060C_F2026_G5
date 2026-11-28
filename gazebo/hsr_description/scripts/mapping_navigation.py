@@ -71,7 +71,7 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for(du*detail/v, during=lambda: self.node.cmd.publish(tw))
+        self.node.spin_for((du/detail)/v, during=lambda: self.node.cmd.publish(tw))
         self.v = 0.0
         
 
@@ -140,27 +140,27 @@ class robot:
         #    if self.val_dist(n*0.2,o)==1: return n*0.2
         #return 0
         s = self.node.last["/scan"]
-        return s.ranges[int(math.degrees(o%(2*math.pi)))]
+        return s.ranges[round(math.degrees((o-math.pi)%(2*math.pi)))]
 
     def map_area(self):
         for theta in range(360):
             if theta>3 and theta<355:
-                rad = theta*math.pi/180
+                rad = (theta)*math.pi/180
                 curD = self.dist(self.o_true+rad)*detail
                 for n in range(int(curD)):
-                    map_val = self.map_dist(n,theta*math.pi/180)
+                    map_val = self.map_dist(n,rad)
                     if map_val==-1: break
                     temp_val = 0
                     if n==int(curD)-1: temp_val = 1
                     
                     if map_val==0:
-                        if temp_val==0: self.map_add(n,theta*math.pi/180, 1)
+                        if temp_val==0: self.map_add(n,rad, 1)
                         else:
-                            self.map_add(n,theta*math.pi/180, 2)
+                            self.map_add(n,rad, 2)
                             break
                     else:
                         if temp_val!=0:
-                            self.map_add(n,theta*math.pi/180, map_val+1)
+                            self.map_add(n,rad, map_val+1)
                             break
                 
     
