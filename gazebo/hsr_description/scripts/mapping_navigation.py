@@ -170,7 +170,7 @@ class robot:
         #    if self.val_dist(n*0.2,o)==1: return n*0.2
         #return 0
         s = self.node.last["/scan"]
-        return s.ranges[round(math.degrees((o-math.pi)%(2*math.pi)))]
+        return s.ranges[int(math.degrees((o-math.pi)%(2*math.pi)))]
 
     def map_area(self):
         for theta in range(360):
