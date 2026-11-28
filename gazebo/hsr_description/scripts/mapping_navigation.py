@@ -171,7 +171,7 @@ class robot:
         #return 0
         s = self.node.last["/scan"]
         dist = s.ranges[int(math.degrees((o-math.pi)%(2*math.pi)))]
-        if dist>self.vision return 0.0
+        if dist>self.vision: return 0.0
         return dist
 
     def map_area(self):
