@@ -370,11 +370,14 @@ class robot:
         tw = Twist()
         if abs(d_o)>0.1:
             print("test1:")
+            n_o = 0
             while abs(d_o)>0.1:
-                print("    - d_o: ", d_o)
+                if n_o%100==0: print("    - d_o: ", d_o)
+                n_o+=1
                 tw.angular.z = -d_o/abs(d_o)
                 tw.linear.x = 0.0
-                n.cmd.publish(tw)
+                #n.cmd.publish(tw)
+                n.spin_for(0.1, during=lambda: n.cmd.publish(tw))
                 self.o_true = yaw_of(n.last["/odom"])
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
