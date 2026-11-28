@@ -102,7 +102,7 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for((du/detail)/v, during=lambda: self.node.cmd.publish(tw))
+        self.node.spin_for((du)/v, during=lambda: self.node.cmd.publish(tw))
         self.v = 0.0
         
 
@@ -118,19 +118,19 @@ class robot:
         o0 = self.node.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
         self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
-        d_o = ((self.o-self.o_true+math.pi)%(2.0*math.pi))
+        d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
         tw = Twist()
         if abs(d_o)>0.1:
             print("turning - d_o: ", d_o)
             while abs(d_o)>0.1:
-                tw.angular.z = d_o/abs(d_o)
+                tw.angular.z = -d_o/abs(d_o)
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
                 self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
-                d_o = ((self.o-self.o_true+math.pi)%(2.0*math.pi))
+                d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
             self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
@@ -139,7 +139,9 @@ class robot:
     def goto(self, x, y):
         self.lookat(x/detail,y/detail)
         
+        print("dist: ", math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)))
         self.forward(math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)),0.3)
+        
 
     def map_dist(self, du, o):
         x = int((self.x+math.cos(self.o_true+o)*du)*detail)
