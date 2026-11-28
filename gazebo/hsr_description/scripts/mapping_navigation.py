@@ -88,11 +88,11 @@ class robot:
         x = self.x*detail+0.5
         y = self.y*detail+0.5
         o = self.o_true
-        self.points = [((x+0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)-0.5*math.sin(o))*usize),
-            ((x-0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)+0.5*math.sin(o))*usize),
-            ((x-0.5*math.cos(o)+0.5*math.sin(o))*usize, (y+0.5*math.cos(o)+0.5*math.sin(o))*usize),
-            ((x+1.0*math.sin(o))*usize, (y+1.0*math.cos(o))*usize),
-            ((x+0.5*math.cos(o)+0.5*math.sin(o))*usize, (y+0.5*math.cos(o)-0.5*math.sin(o))*usize)]
+        self.points = [((x+0.5*math.sin(o)-0.5*math.cos(o))*usize, (y-0.5*math.sin(o)-0.5*math.cos(o))*usize),
+            ((x-0.5*math.sin(o)-0.5*math.cos(o))*usize, (y-0.5*math.sin(o)+0.5*math.cos(o))*usize),
+            ((x-0.5*math.sin(o)+0.5*math.cos(o))*usize, (y+0.5*math.sin(o)+0.5*math.cos(o))*usize),
+            ((x+1.0*math.cos(o))*usize, (y+1.0*math.sin(o))*usize),
+            ((x+0.5*math.sin(o)+0.5*math.cos(o))*usize, (y+0.5*math.sin(o)-0.5*math.cos(o))*usize)]
         cv.coords(self.shape, self.points)
 
     def forward(self, du, v):
@@ -117,7 +117,7 @@ class robot:
 
         o0 = self.node.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
-        self.o_true = (-yaw_of(self.node.last["/odom"])+0.5*math.pi)%(2.0*math.pi)
+        self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
@@ -125,11 +125,11 @@ class robot:
         if abs(d_o)>0.1:
             print("turning - d_o: ", d_o)
             while abs(d_o)>0.1:
-                tw.angular.z = -d_o/abs(d_o)
+                tw.angular.z = d_o/abs(d_o)
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
-                self.o_true = (-yaw_of(self.node.last["/odom"])+0.5*math.pi)%(2.0*math.pi)
+                self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
@@ -142,27 +142,27 @@ class robot:
         self.forward(math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)),0.3)
 
     #def val_dist(self, du, o):
-    #    x = int(self.x+math.sin(self.o_true+o)*du*detail)
-    #    y = int(self.y+math.cos(self.o_true+o)*du*detail)
+    #    x = int(self.x+math.cos(self.o_true+o)*du*detail)
+    #    y = int(self.y+math.sin(self.o_true+o)*du*detail)
     #    if x<0 or x>=size*detail or y<0 or y>=size*detail: return 0
     #    if grid[x][y]>1: return 1
     #    return 0
 
     def map_dist(self, du, o):
-        x = int((self.x+math.sin(self.o_true+o)*du)*detail)
-        y = int((self.y+math.cos(self.o_true+o)*du)*detail)
+        x = int((self.x+math.cos(self.o_true+o)*du)*detail)
+        y = int((self.y+math.sin(self.o_true+o)*du)*detail)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return -1
         return self.map_arr[x][y]
 
     def nav_dist(self, du, o):
-        x = int((self.x+math.sin(self.o_true+o)*du)*detail)
-        y = int((self.y+math.cos(self.o_true+o)*du)*detail)
+        x = int((self.x+math.cos(self.o_true+o)*du)*detail)
+        y = int((self.y+math.sin(self.o_true+o)*du)*detail)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return -1
         return self.nav_arr[x][y]
 
     def map_add(self, du, o, val):
-        x = int((self.x+math.sin(self.o_true+o)*du)*detail)
-        y = int((self.y+math.cos(self.o_true+o)*du)*detail)
+        x = int((self.x+math.cos(self.o_true+o)*du)*detail)
+        y = int((self.y+math.sin(self.o_true+o)*du)*detail)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return
         self.map_arr[x][y] = val
     
@@ -265,8 +265,8 @@ class robot:
 
     def find(self):
         s = 1
-        x = round(self.x*detail+math.sin(self.o_true)*5)
-        y = round(self.y*detail+math.cos(self.o_true)*5)
+        x = round(self.x*detail+math.cos(self.o_true)*5)
+        y = round(self.y*detail+math.sin(self.o_true)*5)
         while s<size*detail:
             X = max(1,min(size*detail-2,x+s))
             Y = max(1,min(size*detail-2,y))
@@ -422,7 +422,7 @@ class robot:
         n = self.node
         o0 = n.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (-yaw_of(n.last["/odom"])+0.5*math.pi)%(2.0*math.pi)
+        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         self.compute_shape()
@@ -453,8 +453,8 @@ class robot:
                 #        self.v = 0.0
                 #        self.nd = 0
                 #    else:
-                #        #self.x+= math.sin(self.o)*self.v
-                #        #self.y+= math.cos(self.o)*self.v
+                #        #self.x+= math.cos(self.o)*self.v
+                #        #self.y+= math.sin(self.o)*self.v
                 #        d_tr = 1
                 #        #self.t_r -= 1
         else:
