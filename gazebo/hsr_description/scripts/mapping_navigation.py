@@ -179,7 +179,7 @@ class robot:
         for theta in range(360):
             if True: #not (theta<=184 and theta>=175):
                 rad = (theta)*math.pi/180
-                curD = self.dist(self.o_true+rad)*detail
+                curD = self.dist(self.o_true+rad)
                 if curD<0.5: print(theta)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
