@@ -196,6 +196,45 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
+        self.o = (self.o+math.pi)%(2.0*math.pi)
+        self.o_true = yaw_of(self.node.last["/odom"])
+        d_o = ((self.o-self.o_true)%(2.0*math.pi))
+        if d_o>math.pi: d_o-=2.0*math.pi
+
+        tw = Twist()
+        if abs(d_o)>0.1:
+            print("turning - d_o: ", d_o)
+            while abs(d_o)>0.1:
+                tw.angular.z = d_o/abs(d_o)
+                tw.linear.x = 0.0
+                #n.cmd.publish(tw)
+                self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
+                self.o_true = yaw_of(self.node.last["/odom"])
+                d_o = ((self.o-self.o_true)%(2.0*math.pi))
+                if d_o>math.pi: d_o-=2.0*math.pi
+            print("stopping spin")
+            self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
+            
+        for theta in range(360):
+            if True: #not (theta<=20 and theta>=16):
+                rad = (theta)*math.pi/180
+                curD = self.dist(self.o_true+(theta-18)*math.pi/180)
+                #print("dist at",theta,"is: ",curD)
+                for n in range(int(curD*detail)):
+                    map_val = self.map_dist(n/detail,rad)
+                    if map_val==-1: break
+                    temp_val = 0
+                    if n==int(curD*detail)-1: temp_val = 1
+                    
+                    if map_val==0:
+                        if temp_val==0: self.map_add(n/detail,rad, 1)
+                        else:
+                            self.map_add(n/detail,rad, 2)
+                            break
+                    else:
+                        if temp_val!=0:
+                            self.map_add(n/detail,rad, map_val+1)
+                            break
                 
     
     def update_nav(self):
@@ -615,6 +654,7 @@ def main():
         cv.tag_lower("back")
         cv.update()
         if R.done: break
+    while 1: cv.update()
     
     n.destroy_node(); rclpy.shutdown()
     sys.exit(0 if all(results) else 1)
