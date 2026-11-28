@@ -68,6 +68,12 @@ class robot:
         global t
         self.t_r = int(du/v)
         self.v = v
+        tw = Twist()
+        tw.angular.z = 0.0
+        tw.linear.x = self.v
+        n.spin_for(du*detail/v, during=lambda: n.cmd.publish(tw))
+        self.v = 0.0
+        
 
     def lookat(self, x, y):
         if self.x==x and self.y==y: return
@@ -77,6 +83,27 @@ class robot:
         elif y>self.y: self.o = math.atan((x-self.x)/(y-self.y))
         else: self.o = (math.atan((x-self.x)/(y-self.y))+math.pi)
         self.o = self.o%(2.0*math.pi)
+
+        o0 = n.last["/odom"]
+        self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
+        self.o_true = yaw_of(n.last["/odom"])
+        d_o = ((self.o-self.o_true)%(2.0*math.pi))
+        if d_o>math.pi: d_o-=2.0*math.pi
+
+        tw = Twist()
+        if abs(d_o)>0.1:
+            print("turning - d_o: ", d_o)
+            while abs(d_o)>0.1:
+                tw.angular.z = d_o/abs(d_o)
+                tw.linear.x = 0.0
+                #n.cmd.publish(tw)
+                n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
+                self.o_true = yaw_of(n.last["/odom"])
+                d_o = ((self.o-self.o_true)%(2.0*math.pi))
+                if d_o>math.pi: d_o-=2.0*math.pi
+            print("stopping spin")
+            n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
+        
         
     def goto(self, x, y):
         self.lookat(x,y)
@@ -331,22 +358,23 @@ class robot:
             if self.nd >= len(self.pth):
                 self.nd = 0
             else:
-                if self.t_r <= 0:
-                    self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
-                    self.nd += 1
-                else:
-                    d = self.dist()
-                    dl = self.dist(-0.5*math.pi)
-                    dr = self.dist(0.5*math.pi)
-                    if d!=0 and d<=3 or self.nav_dist(1,0)==0:
-                        self.t_r = 0
-                        self.v = 0.0
-                        self.nd = 0
-                    else:
-                        #self.x+= math.sin(self.o)*self.v
-                        #self.y+= math.cos(self.o)*self.v
-                        d_tr = 1
-                        #self.t_r -= 1
+                self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
+                self.nd += 1
+                
+                #if self.t_r <= 0:    
+                #else:
+                #    d = self.dist()
+                #    dl = self.dist(-0.5*math.pi)
+                #    dr = self.dist(0.5*math.pi)
+                #    if d!=0 and d<=3 or self.nav_dist(1,0)==0:
+                #        self.t_r = 0
+                #        self.v = 0.0
+                #        self.nd = 0
+                #    else:
+                #        #self.x+= math.sin(self.o)*self.v
+                #        #self.y+= math.cos(self.o)*self.v
+                #        d_tr = 1
+                #        #self.t_r -= 1
         else:
             if remap == 0: remap = self.ID
             self.nd = 0
@@ -373,26 +401,27 @@ class robot:
                     self.goto(self.pth[0][0],self.pth[0][1])
                     self.nd += 1
                     self.mode = 0
-        tw = Twist()
-        if abs(d_o)>0.1:
-            print("turning - d_o: ", d_o)
-            while abs(d_o)>0.1:
-                tw.angular.z = d_o/abs(d_o)
-                tw.linear.x = 0.0
-                #n.cmd.publish(tw)
-                n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
-                self.o_true = yaw_of(n.last["/odom"])
-                d_o = ((self.o-self.o_true)%(2.0*math.pi))
-                if d_o>math.pi: d_o-=2.0*math.pi
-            print("stopping spin")
-            n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
-            
-        else:
-            tw.angular.z = 0.0
-            tw.linear.x = self.v
-            self.t_r -= d_tr
-            #n.cmd.publish(tw)
-            n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
+
+        #tw = Twist()
+        #if abs(d_o)>0.1:
+        #    print("turning - d_o: ", d_o)
+        #    while abs(d_o)>0.1:
+        #        tw.angular.z = d_o/abs(d_o)
+        #        tw.linear.x = 0.0
+        #        #n.cmd.publish(tw)
+        #        n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
+        #        self.o_true = yaw_of(n.last["/odom"])
+        #        d_o = ((self.o-self.o_true)%(2.0*math.pi))
+        #        if d_o>math.pi: d_o-=2.0*math.pi
+        #    print("stopping spin")
+        #    n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
+        #    
+        #else:
+        #    tw.angular.z = 0.0
+        #    tw.linear.x = self.v
+        #    self.t_r -= d_tr
+        #    #n.cmd.publish(tw)
+        #    n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
 
 
 
@@ -538,7 +567,7 @@ def main():
 
     print(f"\n{sum(results)}/{len(results)} checks passed")
     print("engaging mapping mode")
-    R = robot(1,0.0,0.0,0.0,8.0,n)
+    R = robot(1,0.0,0.0,yaw_of(o2),8.0,n)
     while 1:
         R.map()
         if R.done: break
