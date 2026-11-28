@@ -114,6 +114,7 @@ class robot:
         elif y>self.y: self.o = math.atan((x-self.x)/(y-self.y))+math.pi
         else: self.o = (math.atan((x-self.x)/(y-self.y)))
         self.o = self.o%(2.0*math.pi)
+        print("angle: ", self.o)
 
         o0 = self.node.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
