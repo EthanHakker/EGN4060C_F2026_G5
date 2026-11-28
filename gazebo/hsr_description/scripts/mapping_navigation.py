@@ -143,7 +143,7 @@ class robot:
         
         self.lookat(x/detail,y/detail)
         
-        self.forward(math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)),0.3)
+        self.forward(math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)),0.1)
         
 
     def map_dist(self, du, o):
@@ -194,7 +194,7 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
-        cv.update()
+        #cv.update()
         '''
         self.o = (self.o+math.pi)%(2.0*math.pi)
         self.o_true = yaw_of(self.node.last["/odom"])
@@ -489,7 +489,13 @@ class robot:
                     self.goto(self.pth[0][0],self.pth[0][1])
                     self.nd += 1
                     self.mode = 0
-        
+                    
+        o0 = n.last["/odom"]
+        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        d_o = ((self.o-self.o_true)%(2.0*math.pi))
+        if d_o>math.pi: d_o-=2.0*math.pi
+        self.compute_shape()
 
         #tw = Twist()
         #if abs(d_o)>0.1:
