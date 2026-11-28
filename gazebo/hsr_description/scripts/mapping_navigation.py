@@ -118,7 +118,7 @@ class robot:
         o0 = self.node.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
         self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
-        d_o = ((self.o-self.o_true)%(2.0*math.pi))
+        d_o = ((self.o-self.o_true+math.pi)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
         tw = Twist()
@@ -130,7 +130,7 @@ class robot:
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
                 self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
-                d_o = ((self.o-self.o_true)%(2.0*math.pi))
+                d_o = ((self.o-self.o_true+math.pi)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
             self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
@@ -436,6 +436,14 @@ class robot:
                 self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
                 self.nd += 1
                 
+                d = self.dist()
+                dl = self.dist(-0.5*math.pi)
+                dr = self.dist(0.5*math.pi)
+                if d!=0 and d<=3 or self.nav_dist(1,0)==0:
+                    self.t_r = 0
+                    self.v = 0.0
+                    self.nd = 0
+                    
                 #if self.t_r <= 0:    
                 #else:
                 #    d = self.dist()
