@@ -137,9 +137,12 @@ class robot:
         
         
     def goto(self, x, y):
+        print("start: ", self.x, ", ", self.y)
+        print("end:   ", x/detail, ", ", y/detail)
+        print("dist: ", math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)))
+        
         self.lookat(x/detail,y/detail)
         
-        print("dist: ", math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)))
         self.forward(math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)),0.3)
         
 
