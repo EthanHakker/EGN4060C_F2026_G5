@@ -389,7 +389,7 @@ class robot:
                                 #time_arr[1] += time.time()-t0
                                 #t0 = time.time()
                                 
-                                if newn.x==x1 and newn.y==y1:
+                                if (newn.x==x1 and newn.y==y1) or nav_arr[newn.x][newn.y]==0:
                                     pth = newn.path()
                                     for nd in opn:
                                         #cv.delete(nd.line)
