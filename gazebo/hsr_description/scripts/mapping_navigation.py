@@ -4,6 +4,16 @@ Test of mapping and navigation
 """
 
 import tkinter as tk
+
+
+import rclpy.time
+import rclpy.duration
+from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
+from math import atan2, sqrt, radians, degrees
+from nav_msgs.msg import Path
+from std_msgs.msg import Bool
+from scipy.spatial.transform import Rotation
+
 import math, struct, sys, time, zlib
 import rclpy
 from rclpy.node import Node
@@ -60,7 +70,7 @@ nav_arr = [[0 for n in range(size*detail)] for m in range(size*detail)]
 
 
 class robot:
-    def __init__(self, ID, x, y, orientation, vision, node):
+    def __init__(self, ID, x, y, orientation, vision, node, tf_buffer):
         self.ID = ID
         self.x = x
         self.y = y
@@ -72,6 +82,8 @@ class robot:
         self.t_r = 0
         self.pth = []
         self.nd = 0
+        self.buf = tf_buffer
+        
         self.mode = 0
         self.dest = [0.0,0.0]
         self.done = False
@@ -94,6 +106,21 @@ class robot:
             ((x+1.0*math.cos(o))*usize, (y+1.0*math.sin(o))*usize),
             ((x+0.5*math.sin(o)+0.5*math.cos(o))*usize, (y+0.5*math.sin(o)-0.5*math.cos(o))*usize)]
         cv.coords(self.shape, self.points)
+
+    def get_pos(self):
+        try:
+            t = self.buf.lookup_transform( 'map', 'base_link', rclpy.time.Time(), timeout=rclpy.duration.Duration(seconds=0.2))
+
+            x = t.transform.translation.x 
+            y = t.transform.translation.y
+
+            q = t.transform.rotation
+            yaw_rad = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_euler('zyx',degrees=False)[0]
+            return [x, y, yaw_rad]
+        except TransformException as ex:
+            self.get_logger().warn(f'Could not get transform: {ex}')
+            return None
+        
 
     def forward(self, du, v):
         global t
@@ -419,9 +446,13 @@ class robot:
         #while 1:
         d_tr = 0
         n = self.node
-        o0 = n.last["/odom"]
-        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        #o0 = n.last["/odom"]
+        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        pos = self.get_pos()
+        self.x = pos[0]
+        self.y = pos[1]
+        self.o_true = pos[2]
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         #self.compute_shape()
@@ -492,9 +523,13 @@ class robot:
                     self.nd += 1
                     self.mode = 0
                     
-        o0 = n.last["/odom"]
-        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        #o0 = n.last["/odom"]
+        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        pos = self.get_pos()
+        self.x = pos[0]
+        self.y = pos[1]
+        self.o_true = pos[2]
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         self.compute_shape()
@@ -663,11 +698,13 @@ def main():
         js = n.last["/joint_states"]; pos = dict(zip(js.name, js.position))["camera_pan_joint"]
         check(f"Camera pan to {target:+.2f} rad", abs(pos - target) < 0.05, f"reached {pos:+.3f} rad")
     '''
+    tf_buffer = Buffer()
+    
     o2 = n.last["/odom"]
     
     print(f"\n{sum(results)}/{len(results)} checks passed")
     print("engaging mapping mode")
-    R = robot(1,0.0,0.0,yaw_of(o2),8.0,n)
+    R = robot(1,0.0,0.0,yaw_of(o2),8.0,n,tf_buffer)
     while 1:
         R.map()
         cv.tag_lower("wall")
