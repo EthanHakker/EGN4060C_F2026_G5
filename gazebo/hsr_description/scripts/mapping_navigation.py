@@ -102,7 +102,7 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for((du/10)/v, during=lambda: self.node.cmd.publish(tw))
+        self.node.spin_for((du/12)/v, during=lambda: self.node.cmd.publish(tw))
         self.v = 0.0
         
 
@@ -195,7 +195,7 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
-        #cv.update()
+        cv.update()
         '''
         self.o = (self.o+math.pi)%(2.0*math.pi)
         self.o_true = yaw_of(self.node.last["/odom"])
@@ -440,15 +440,16 @@ class robot:
                 self.nd = 0
             else:
                 self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
-                self.nd += 1
+                self.nd += 2
                 
-                #d = self.dist()
-                #dl = self.dist(-0.5*math.pi)
-                #dr = self.dist(0.5*math.pi)
-                #if d!=0 and d<=3 or self.nav_dist(1,0)==0:
-                #    self.t_r = 0
-                #    self.v = 0.0
-                #    self.nd = 0
+                d = self.dist()
+                dl = self.dist(-0.5*math.pi)
+                dr = self.dist(0.5*math.pi)
+                if self.nav_dist(2,0)==0:
+                    #if d!=0 and d<=3 or self.nav_dist(1,0)==0:
+                    self.t_r = 0
+                    self.v = 0.0
+                    self.nd = 0
                     
                 #if self.t_r <= 0:    
                 #else:
