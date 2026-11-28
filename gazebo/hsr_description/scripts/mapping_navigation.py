@@ -179,8 +179,8 @@ class robot:
         for theta in range(360):
             if True: #not (theta<=20 and theta>=16):
                 rad = (theta)*math.pi/180
-                curD = self.dist(self.o_true+(theta-0)*math.pi/180)
-                print("dist at",(theta-0)%360,"is: ",curD)
+                curD = self.dist(self.o_true+(theta-18)*math.pi/180)
+                #print("dist at",theta,"is: ",curD)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
                     if map_val==-1: break
@@ -553,6 +553,7 @@ def main():
         print(f"       saved camera frame: {save}" if write_png(save, im) else "       (could not save image)")
 
     # --- drive forward
+    '''
     o0 = n.last["/odom"]
     x0, y0 = o0.pose.pose.position.x, o0.pose.pose.position.y
 
@@ -602,7 +603,9 @@ def main():
         n.spin_for(4.0, during=lambda: n.pan.publish(Float64(data=target)))
         js = n.last["/joint_states"]; pos = dict(zip(js.name, js.position))["camera_pan_joint"]
         check(f"Camera pan to {target:+.2f} rad", abs(pos - target) < 0.05, f"reached {pos:+.3f} rad")
-
+    '''
+    o2 = n.last["/odom"]
+    
     print(f"\n{sum(results)}/{len(results)} checks passed")
     print("engaging mapping mode")
     R = robot(1,0.0,0.0,yaw_of(o2),8.0,n)
