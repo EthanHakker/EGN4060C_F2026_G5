@@ -373,6 +373,9 @@ class robot:
                 tw.angular.z = -d_o/abs(d_o)
                 tw.linear.x = 0.0
                 n.cmd.publish(tw)
+                self.o_true = yaw_of(n.last["/odom"])
+                d_o = ((self.o-self.o_true)%(2.0*math.pi))
+                if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
             n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
             
