@@ -352,13 +352,19 @@ class robot:
             self.nd = 0
             self.v = 0.0
             if self.mode==0:
+                print("mapping...")
                 self.map_area()
+                print("area mapped")
                 self.mode += 1
             elif self.mode==1:
+                print("updating nav array...")
                 self.update_nav()
+                print("updated")
                 self.mode += 1
             else:
+                print("finding next destination...")
                 pos = self.find()
+                print("found")
                 if pos==[-1,-1]:
                     self.done = True
                     return
@@ -369,15 +375,12 @@ class robot:
                     self.mode = 0
         tw = Twist()
         if abs(d_o)>0.1:
-            print("test1:")
-            n_o = 0
+            print("turning - d_o: ", d_o)
             while abs(d_o)>0.1:
-                if n_o%100==0: print("    - d_o: ", d_o)
-                n_o+=1
                 tw.angular.z = d_o/abs(d_o)
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
-                n.spin_for(0.1, during=lambda: n.cmd.publish(tw))
+                n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
                 self.o_true = yaw_of(n.last["/odom"])
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
@@ -388,7 +391,8 @@ class robot:
             tw.angular.z = 0.0
             tw.linear.x = self.v
             self.t_r -= d_tr
-            n.cmd.publish(tw)
+            #n.cmd.publish(tw)
+            n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
 
 
 
