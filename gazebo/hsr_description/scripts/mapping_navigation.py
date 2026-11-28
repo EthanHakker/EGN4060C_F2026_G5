@@ -196,6 +196,8 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
+        cv.update()
+        '''
         self.o = (self.o+math.pi)%(2.0*math.pi)
         self.o_true = yaw_of(self.node.last["/odom"])
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
@@ -215,6 +217,7 @@ class robot:
             print("stopping spin")
             self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
         self.o_true = yaw_of(self.node.last["/odom"])
+        
             
         for theta in range(360):
             if True: #not (theta<=20 and theta>=16):
@@ -236,7 +239,7 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
-                
+        '''
     
     def update_nav(self):
         for n in range(int(self.vision*2*detail)):
