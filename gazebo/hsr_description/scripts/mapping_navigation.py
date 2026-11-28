@@ -117,7 +117,7 @@ class robot:
 
         o0 = self.node.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
-        self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
+        self.o_true = (-yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
@@ -125,11 +125,11 @@ class robot:
         if abs(d_o)>0.1:
             print("turning - d_o: ", d_o)
             while abs(d_o)>0.1:
-                tw.angular.z = d_o/abs(d_o)
+                tw.angular.z = -d_o/abs(d_o)
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
-                self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
+                self.o_true = (-yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
@@ -422,7 +422,7 @@ class robot:
         n = self.node
         o0 = n.last["/odom"]
         self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        self.o_true = (-yaw_of(n.last["/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         self.compute_shape()
