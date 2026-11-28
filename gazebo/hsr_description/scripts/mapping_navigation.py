@@ -87,7 +87,7 @@ class robot:
     def compute_shape(self):
         x = self.x*detail+0.5
         y = self.y*detail+0.5
-        o = self.o
+        o = self.o_true
         self.points = [((x+0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)-0.5*math.sin(o))*usize),
             ((x-0.5*math.cos(o)-0.5*math.sin(o))*usize, (y-0.5*math.cos(o)+0.5*math.sin(o))*usize),
             ((x-0.5*math.cos(o)+0.5*math.sin(o))*usize, (y+0.5*math.cos(o)+0.5*math.sin(o))*usize),
@@ -425,6 +425,8 @@ class robot:
         self.o_true = yaw_of(n.last["/odom"])-0.5*math.pi
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
+        self.compute_shape()
+        print("pos: x: ",self.x,", y: ",self.y)
         if self.done:
             #print("done")
             return
@@ -481,7 +483,7 @@ class robot:
                     self.goto(self.pth[0][0],self.pth[0][1])
                     self.nd += 1
                     self.mode = 0
-        self.compute_shape()
+        
 
         #tw = Twist()
         #if abs(d_o)>0.1:
