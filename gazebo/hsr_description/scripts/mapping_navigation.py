@@ -436,13 +436,13 @@ class robot:
                 self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
                 self.nd += 1
                 
-                d = self.dist()
-                dl = self.dist(-0.5*math.pi)
-                dr = self.dist(0.5*math.pi)
-                if d!=0 and d<=3 or self.nav_dist(1,0)==0:
-                    self.t_r = 0
-                    self.v = 0.0
-                    self.nd = 0
+                #d = self.dist()
+                #dl = self.dist(-0.5*math.pi)
+                #dr = self.dist(0.5*math.pi)
+                #if d!=0 and d<=3 or self.nav_dist(1,0)==0:
+                #    self.t_r = 0
+                #    self.v = 0.0
+                #    self.nd = 0
                     
                 #if self.t_r <= 0:    
                 #else:
