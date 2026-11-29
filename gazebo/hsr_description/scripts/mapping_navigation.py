@@ -170,11 +170,16 @@ class robot:
     def goto(self, x, y):
         print("start: ", self.x, ", ", self.y)
         print("end:   ", x/detail, ", ", y/detail)
-        print("dist: ", math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)))
+        du = math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2))
+        print("dist: ", du)
         
         self.lookat(x/detail,y/detail)
+        d = self.dist()
+        if d+0.4<du:
+            self.nd = 0
+            return
         
-        self.forward(math.sqrt(math.pow(x/detail-self.x,2)+math.pow(y/detail-self.y,2)),0.1)
+        self.forward(du,0.1)
         
 
     def map_dist(self, du, o):
@@ -753,8 +758,11 @@ def main():
     print(f"       rear sector (180 +/- 4 deg) hits: {len(rear)} at {[round(r, 3) for r in rear]} m "
           f"(camera mast shadow, expected ~0.21 m)")
 
-    f = n.last["/front_range/scan"]; fv = [r for r in f.ranges if f.range_min <= r <= f.range_max]
+    f = n.last["/front_range/scan"]
+    fv = [r for r in f.ranges if f.range_min <= r <= f.range_max]
+    
     fmin = min(fv) if fv else float("nan")
+    
     check("Front range sensor", f.header.frame_id == "front_range_beam_frame" and len(fv) == len(f.ranges)
           and abs(fmin - 0.32) < 0.03,
           f"frame '{f.header.frame_id}', {len(f.ranges)} rays, min {fmin:.3f} m "
