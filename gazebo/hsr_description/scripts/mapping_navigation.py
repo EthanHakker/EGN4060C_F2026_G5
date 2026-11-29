@@ -175,9 +175,9 @@ class robot:
         
         self.lookat(x/detail,y/detail)
         d = self.dist()
-        if d+0.4<du:
-            self.nd = 0
-            return
+        #if d+0.4<du:
+        #    self.nd = 0
+        #    return
         
         self.forward(du,0.1)
         
@@ -230,7 +230,7 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
-        cv.update()
+        #cv.update()
         '''
         self.o = (self.o+math.pi)%(2.0*math.pi)
         self.o_true = yaw_of(self.node.last["/odom"])
@@ -835,9 +835,9 @@ def main():
     R = robot(1,0.0,0.0,yaw_of(o2),8.0,n,tf_buffer)
     while 1:
         R.map()
-        #cv.tag_lower("wall")
-        #cv.tag_lower("back")
-        #cv.update()
+        cv.tag_lower("wall")
+        cv.tag_lower("back")
+        cv.update()
         if R.done: break
     while 1: cv.update()
     
