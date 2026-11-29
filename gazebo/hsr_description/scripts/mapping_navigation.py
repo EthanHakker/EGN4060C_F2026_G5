@@ -286,7 +286,7 @@ class robot:
         if d_o>math.pi: d_o-=2.0*math.pi
 
         tw = Twist()
-        if abs(d_o)>0.1:
+        if abs(d_o)>0.05:
             print("turning - d_o: ", d_o)
             while abs(d_o)>0.1:
                 tw.angular.z = d_o/abs(d_o)
@@ -639,6 +639,7 @@ class robot:
             else:
                 if self.nd == len(self.pth)-1:
                     self.goto(self.pth[max(self.nd-2,0)][0],self.pth[max(self.nd-2,0)][1])
+                    self.nd = 0
                 else:
                     self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
                     
