@@ -633,7 +633,7 @@ class robot:
                 self.v = 0.0
                 self.nd = 0
         if self.nd > 0:
-            if self.nd >= len(self.pth)-1:
+            if self.nd >= len(self.pth):
                 self.nd = 0
             else:
                 self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
