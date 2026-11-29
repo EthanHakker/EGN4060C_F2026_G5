@@ -24,8 +24,142 @@ from nav_msgs.msg import Odometry
 from sensor_msgs.msg import CameraInfo, Image, JointState, LaserScan
 from std_msgs.msg import Float64
 
+import numpy as np
+import tensorflow as tf
+
+from cv_bridge import CvBridge
+
+import numpy as np
+import cv2
+
+
+def ros_image_to_rgb224(msg: Image, bridge: CvBridge) -> np.ndarray:
+    """
+    Convert a ROS Image message (640x480, bgr8) into a
+    (224, 224, 3) RGB NumPy array.
+
+    Processing:
+        1. Convert ROS Image to OpenCV BGR image.
+        2. Center crop to 480x480.
+        3. Resize to 224x224 using nearest-neighbor interpolation.
+        4. Convert BGR to RGB.
+
+    Args:
+        msg: ROS sensor_msgs/msg/Image message.
+        bridge: Initialized CvBridge instance.
+
+    Returns:
+        np.ndarray: RGB image with shape (224, 224, 3).
+    """
+
+    # Convert ROS image to OpenCV BGR image
+    bgr_image = bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+
+    # Center crop: 480x640 -> 480x480
+    height, width = bgr_image.shape[:2]
+
+    x_start = (width - 480) // 2
+    cropped = bgr_image[:, x_start:x_start + 480]
+
+    # Resize using nearest-neighbor pixel selection
+    resized = cv2.resize(
+        cropped,
+        (224, 224),
+        interpolation=cv2.INTER_NEAREST
+    )
+
+    # Convert BGR to RGB
+    rgb_image = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+
+    return rgb_image
+
+
+
+
 EXPECTED_JOINTS = {"front_left_wheel_joint", "front_right_wheel_joint", "rear_left_wheel_joint",
                    "rear_right_wheel_joint", "camera_pan_joint"}
+
+# ---------- Neural Network ---------- #
+
+MODEL_PATH = "../../../../EGN4060C_F2026_G5/gazebo/hsr_description/scripts/efficientnet_lite_int8.tflite" # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!set the model path!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+# Must match the class order printed by train_data.class_names
+CLASS_NAMES = ["none", "person"]
+
+interpreter = tf.lite.Interpreter(model_path=MODEL_PATH)
+interpreter.allocate_tensors()
+
+input_details = interpreter.get_input_details()
+output_details = interpreter.get_output_details()
+
+input_index = input_details[0]["index"]
+output_index = output_details[0]["index"]
+
+input_scale, input_zero_point = input_details[0]["quantization"]
+output_scale, output_zero_point = output_details[0]["quantization"]
+
+print("Model loaded successfully!")
+print("Input shape:", input_details[0]["shape"])
+print("Input dtype:", input_details[0]["dtype"])
+print("Output shape:", output_details[0]["shape"])
+print("Output dtype:", output_details[0]["dtype"])
+
+def forward_pass(image_array):
+
+    # Convert input to NumPy array
+    image = np.array(image_array, dtype=np.float32)
+
+    # Ensure correct shape: (1, 224, 224, 3)
+    if image.shape == (224, 224, 3):
+        image = np.expand_dims(image, axis=0)
+
+    if image.shape != (1, 224, 224, 3):
+        raise ValueError(
+            f"Expected shape (224, 224, 3) or "
+            f"(1, 224, 224, 3), got {image.shape}"
+        )
+
+    # Quantize input to INT8
+    if input_details[0]["dtype"] == np.int8:
+        image = np.round(image / input_scale + input_zero_point)
+        image = np.clip(image, -128, 127).astype(np.int8)
+
+    elif input_details[0]["dtype"] == np.uint8:
+        image = np.round(image / input_scale + input_zero_point)
+        image = np.clip(image, 0, 255).astype(np.uint8)
+
+    else:
+        image = image.astype(input_details[0]["dtype"])
+
+    # Set input tensor
+    interpreter.set_tensor(input_index, image)
+
+    # Run forward pass
+    interpreter.invoke()
+
+    # Retrieve output
+    output = interpreter.get_tensor(output_index)
+
+    # Dequantize output
+    if output_details[0]["dtype"] in (np.int8, np.uint8):
+        output = (
+            output.astype(np.float32) - output_zero_point
+        ) * output_scale
+
+    # Extract probabilities
+    probabilities = output[0]
+
+    # Get predicted class
+    predicted_index = np.argmax(probabilities)
+    predicted_class = CLASS_NAMES[predicted_index]
+    confidence = probabilities[predicted_index]
+
+    return predicted_index #predicted_class, confidence, probabilities
+
+
+
+
+
 
 # ------------ mapping and navigation ------------ #
 root = tk.Tk()
@@ -230,6 +364,20 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
+        for th30 in range(12):
+            self.node.spin_for(4.0, during=lambda: self.node.pan.publish(Float64(data=(th30*math.pi/6.0))))
+            
+            im = self.node.last["/camera/image_raw"]
+
+            bridge = CvBridge()
+
+            pim = ros_image_to_rgb224(im, bridge)
+            
+            cnn_out = forward_pass(pim)
+
+            if cnn_out!=0:
+                print("person_found")
+                
         #cv.update()
         '''
         self.o = (self.o+math.pi)%(2.0*math.pi)
@@ -819,11 +967,12 @@ def main():
     check("Rotate in place 1 rad/s x 3 s", lr[0] < -0.5 and lr[1] > 0.5 and abs(dyaw) > 60 and drift < 0.10,
           f"odom yaw change {dyaw:.0f} deg, position drift {drift*100:.1f} cm, "
           f"left/right wheel {lr[0]:.2f}/{lr[1]:.2f} rad/s (opposite signs)")
-
+    
     # --- camera pan
     for target in (1.5708, -1.0, 0.0):
         n.spin_for(4.0, during=lambda: n.pan.publish(Float64(data=target)))
-        js = n.last["/joint_states"]; pos = dict(zip(js.name, js.position))["camera_pan_joint"]
+        js = n.last["/joint_states"]
+        pos = dict(zip(js.name, js.position))["camera_pan_joint"]
         check(f"Camera pan to {target:+.2f} rad", abs(pos - target) < 0.05, f"reached {pos:+.3f} rad")
     '''
     tf_buffer = Buffer()
