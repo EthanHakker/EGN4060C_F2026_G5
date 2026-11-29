@@ -637,9 +637,12 @@ class robot:
             if self.nd >= len(self.pth):
                 self.nd = 0
             else:
-                self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
-                
-                self.find_next_turn()
+                if self.nd == len(self.pth)-1:
+                    self.goto(self.pth[max(self.nd-2,0)][0],self.pth[max(self.nd-2,0)][1])
+                else:
+                    self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
+                    
+                    self.find_next_turn()
                 
                 #d = self.dist()
                 #dl = self.dist(-0.5*math.pi)
