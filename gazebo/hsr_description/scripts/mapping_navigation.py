@@ -80,7 +80,7 @@ EXPECTED_JOINTS = {"front_left_wheel_joint", "front_right_wheel_joint", "rear_le
 
 # ---------- Neural Network ---------- #
 
-MODEL_PATH = "~/EGN4060C_F2026_G5/gazebo/hsr_description/scripts/efficientnet_lite_int8.tflite" # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!set the model path!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+MODEL_PATH = "hsr_ws/src/hsr_description/scripts/efficientnet_lite_int8.tflite" # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!set the model path!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 # Must match the class order printed by train_data.class_names
 CLASS_NAMES = ["none", "person"]
