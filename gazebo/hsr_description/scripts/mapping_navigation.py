@@ -437,7 +437,7 @@ class robot:
                         if map_val==1 and nav_val==0:
                             self.nav_arr[X][Y] = 1
                             cv.itemconfig(vis_grid[Y][X],fill='white')
-                        elif map_val>1:
+                        elif map_val>3:
                             for a in range(5):
                                 for b in range(5):
                                     if abs(a-2)+abs(b-2)<=2:
