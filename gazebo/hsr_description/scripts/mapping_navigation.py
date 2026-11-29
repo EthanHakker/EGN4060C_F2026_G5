@@ -443,7 +443,7 @@ class robot:
         return [[x0, y0]]
 
     def find_next_turn(self):
-        if self.nd=>len(self.pth)-2:
+        if self.nd>=len(self.pth)-2:
             self.nd = 0
             return
         n=self.nd+1
