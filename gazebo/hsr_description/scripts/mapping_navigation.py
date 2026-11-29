@@ -363,19 +363,21 @@ class robot:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
                             break
-        for th30 in range(12):
-            self.node.spin_for(4.0, during=lambda: self.node.pan.publish(Float64(data=(th30*math.pi/6.0))))
+                if theta%45 == 0:
+                    th30 = (((theta*math.pi/180.0)+math.pi)%(2.0*math.pi))-math.pi
+                    self.node.spin_for(4.0, during=lambda: self.node.pan.publish(Float64(data=(th30))))
             
-            im = self.node.last["/camera/image_raw"]
+                    im = self.node.last["/camera/image_raw"]
 
-            bridge = CvBridge()
+                    bridge = CvBridge()
 
-            pim = ros_image_to_rgb224(im, bridge)
+                    pim = ros_image_to_rgb224(im, bridge)
+                    
+                    cnn_out = forward_pass(pim)
+
+                    if cnn_out==0: print("no one found")
+                    else: print("person_found")
             
-            cnn_out = forward_pass(pim)
-
-            if cnn_out!=0:
-                print("person_found")
                 
         #cv.update()
         '''
