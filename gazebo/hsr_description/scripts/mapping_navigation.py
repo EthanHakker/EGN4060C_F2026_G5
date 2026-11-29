@@ -13,7 +13,7 @@ from tf2_ros import Buffer, TransformListener, TransformException
 from math import atan2, sqrt, radians, degrees
 from nav_msgs.msg import Path
 from std_msgs.msg import Bool
-from scipy.spatial.transform import Rotation
+#from scipy.spatial.transform import Rotation
 
 import math, struct, sys, time, zlib
 import rclpy
@@ -29,7 +29,6 @@ import tensorflow as tf
 
 from cv_bridge import CvBridge
 
-import numpy as np
 import cv2
 
 
@@ -744,6 +743,7 @@ class Smoke(Node):
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL
         )
+        '''
         self.path_sub = self.create_subscription(
             Path,
             '/planned_path',
@@ -843,13 +843,13 @@ class Smoke(Node):
         except TransformException as ex:
             self.get_logger().warn(f'Could not get transform: {ex}')
             return None
-
+    '''
     def stop(self):
         stop_cmd = Twist()
         stop_cmd.linear.x = 0.0
         stop_cmd.angular.z = 0.0
         self.vel_pub.publish(stop_cmd)
-
+    
     def spin_for(self, sim_seconds, during=None, wall_timeout=None):
         """Spin until `sim_seconds` of simulation time have elapsed (robust to slow sims)."""
         wall_timeout = wall_timeout or sim_seconds * 20 + 30
