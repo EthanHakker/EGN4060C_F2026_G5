@@ -618,8 +618,8 @@ class robot:
         d_tr = 0
         n = self.node
         pos = n.last["/current_pose"]
-        self.x = pos.grid_x+0.5*size
-        self.y = pos.grid_y+0.5*size
+        self.x = pos.world_x+0.5*size
+        self.y = pos.world_y+0.5*size
         self.o_true = pos.yaw_deg*math.pi/180.0
         #o0 = n.last["/odom"]
         #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
@@ -701,8 +701,8 @@ class robot:
                     self.mode = 0
                     
         pos = n.last["/current_pose"]
-        self.x = pos.grid_x+0.5*size
-        self.y = pos.grid_y+0.5*size
+        self.x = pos.world_x+0.5*size
+        self.y = pos.world_y+0.5*size
         self.o_true = pos.yaw_deg*math.pi/180.0
         #o0 = n.last["/odom"]
         #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
