@@ -22,6 +22,7 @@ from rclpy.qos import qos_profile_sensor_data
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import CameraInfo, Image, JointState, LaserScan
+from custom_interface.msg import RobotPose
 from std_msgs.msg import Float64
 
 import numpy as np
@@ -749,7 +750,8 @@ class Smoke(Node):
                                 ("/scan", LaserScan, qos_profile_sensor_data),
                                 ("/front_range/scan", LaserScan, qos_profile_sensor_data),
                                 ("/camera/image_raw", Image, qos_profile_sensor_data),
-                                ("/camera/camera_info", CameraInfo, qos_profile_sensor_data)]:
+                                ("/camera/camera_info", CameraInfo, qos_profile_sensor_data),
+                                ("/current_pose", RobotPose, 10)]:
             self.create_subscription(typ, topic, lambda m, t=topic: self.last.__setitem__(t, m), qos)
         self.cmd = self.create_publisher(Twist, "/cmd_vel", 10)
         self.pan = self.create_publisher(Float64, "/camera_pan/cmd_pos", 10)
