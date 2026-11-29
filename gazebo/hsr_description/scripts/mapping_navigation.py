@@ -443,6 +443,9 @@ class robot:
         return [[x0, y0]]
 
     def find_next_turn(self):
+        if self.nd=>len(self.pth)-2:
+            self.nd = 0
+            return
         n=self.nd+1
         dif = [self.pth[n][0]-self.pth[n-1][0],self.pth[n][1]-self.pth[n-1][1]]
         while n<len(self.pth)-1:
@@ -476,7 +479,7 @@ class robot:
                 self.v = 0.0
                 self.nd = 0
         if self.nd > 0:
-            if self.nd >= len(self.pth):
+            if self.nd >= len(self.pth)-1:
                 self.nd = 0
             else:
                 self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
