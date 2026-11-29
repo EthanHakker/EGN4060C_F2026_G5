@@ -442,6 +442,15 @@ class robot:
         self.done = True
         return [[x0, y0]]
 
+    def find_next_turn(self):
+        n=self.nd+1
+        dif = [self.pth[n][0]-self.pth[n-1][0],self.pth[n][1]-self.pth[n-1][1]]
+        while n<len(self.pth)-1:
+            n+=1
+            cur_dif = [self.pth[n][0]-self.pth[n-1][0],self.pth[n][1]-self.pth[n-1][1]]
+            if cur_dif!=dif: break
+        self.nd = n
+
     def map(self):
         global t
         global remap
@@ -471,7 +480,8 @@ class robot:
                 self.nd = 0
             else:
                 self.goto(self.pth[self.nd][0],self.pth[self.nd][1])
-                self.nd += 2
+                
+                self.find_next_turn()
                 
                 #d = self.dist()
                 #dl = self.dist(-0.5*math.pi)
