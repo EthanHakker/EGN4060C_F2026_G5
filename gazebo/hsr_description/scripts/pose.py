@@ -85,31 +85,34 @@ class PoseNode(Node):
         
 
     def pose_callback(self):
-            if self.map_array is None:
-                return
+        if self.map_array is None:
+            print("no map")
+            return
 
-            pose = self.get_current_robot_pose('map', 'baselink') 
-            if pose is None:
-                pose = self.get_current_robot_pose('map', 'base_link')
-            if pose is None:
-                return            
-            w_x, w_y, yaw, yaw_deg = pose
-            grid_x, grid_y = self.convert_map_coord_to_grid(w_x, w_y)
-            pose_msg = RobotPose()
-            pose_msg.header.stamp = self.get_clock().now().to_msg()
-            pose_msg.header.frame_id = 'map'
+        pose = self.get_current_robot_pose('map', 'baselink') 
+        if pose is None:
+            pose = self.get_current_robot_pose('map', 'base_link')
+        if pose is None:
+            print("no pose")
+            return            
+        w_x, w_y, yaw, yaw_deg = pose
+        grid_x, grid_y = self.convert_map_coord_to_grid(w_x, w_y)
+        pose_msg = RobotPose()
+        pose_msg.header.stamp = self.get_clock().now().to_msg()
+        pose_msg.header.frame_id = 'map'
 
-            pose_msg.world_x = float(w_x)
-            pose_msg.world_x = float(w_y)
-            pose_msg.yaw = float(yaw)
+        pose_msg.world_x = float(w_x)
+        pose_msg.world_x = float(w_y)
+        pose_msg.yaw = float(yaw)
 
-            pose_msg.grid_x = int(grid_x)
-            pose_msg.grid_y = int(grid_y)
-            pose_msg.yaw_deg = int(yaw_deg)
+        pose_msg.grid_x = int(grid_x)
+        pose_msg.grid_y = int(grid_y)
+        pose_msg.yaw_deg = int(yaw_deg)
 
-            self.pose_pub.publish(pose_msg)      
-            self.get_logger().info(f'Current pose world: x = {w_x}, y = {w_y}, yaw = {yaw}')
-            self.get_logger().info(f'Current pose grid: x = {grid_x}, y = {grid_y}, yaw_deg = {yaw_deg}')
+        self.pose_pub.publish(pose_msg)
+        print("published")
+        self.get_logger().info(f'Current pose world: x = {w_x}, y = {w_y}, yaw = {yaw}')
+        self.get_logger().info(f'Current pose grid: x = {grid_x}, y = {grid_y}, yaw_deg = {yaw_deg}')
 
 
 def main(args=None):
