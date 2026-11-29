@@ -241,7 +241,7 @@ class robot:
             ((x+1.0*math.cos(o))*usize, (y+1.0*math.sin(o))*usize),
             ((x+0.5*math.sin(o)+0.5*math.cos(o))*usize, (y+0.5*math.sin(o)-0.5*math.cos(o))*usize)]
         cv.coords(self.shape, self.points)
-
+    '''
     def get_pos(self):
         try:
             t = self.node.tf_buffer.lookup_transform( 'map', 'base_link', rclpy.time.Time(), timeout=rclpy.duration.Duration(seconds=0.2))
@@ -255,7 +255,7 @@ class robot:
         except TransformException as ex:
             self.node.get_logger().warn(f'Could not get transform: {ex}')
             #return None
-        
+    '''
 
     def forward(self, du, v):
         global t
