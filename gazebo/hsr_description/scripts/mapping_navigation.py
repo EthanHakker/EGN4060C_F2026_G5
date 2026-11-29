@@ -827,9 +827,9 @@ def main():
     R = robot(1,0.0,0.0,yaw_of(o2),8.0,n,tf_buffer)
     while 1:
         R.map()
-        cv.tag_lower("wall")
-        cv.tag_lower("back")
-        cv.update()
+        #cv.tag_lower("wall")
+        #cv.tag_lower("back")
+        #cv.update()
         if R.done: break
     while 1: cv.update()
     
