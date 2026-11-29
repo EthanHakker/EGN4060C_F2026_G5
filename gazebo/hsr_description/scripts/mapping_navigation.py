@@ -37,7 +37,7 @@ cv = tk.Canvas(root, width=window_size, height=window_size, bg='white')
 cv.pack(anchor=tk.CENTER, expand=True)
 
 size = 10
-detail = 8
+detail = 4
 grid = [[0 for n in range(size*detail)] for m in range(size*detail)]
 dt = 1
 t=0
