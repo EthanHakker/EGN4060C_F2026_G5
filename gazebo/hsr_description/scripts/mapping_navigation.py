@@ -366,7 +366,7 @@ class robot:
                             self.map_add(n/detail,rad, map_val+1)
                             break
                 if theta%45 == 0:
-                    th30 = (((theta*math.pi/180.0)+math.pi)%(2.0*math.pi))-math.pi
+                    th30 = ((rad+math.pi)%(2.0*math.pi))-math.pi
                     self.node.spin_for(4.0, during=lambda: self.node.pan.publish(Float64(data=(th30))))
             
                     im = self.node.last["/camera/image_raw"]
@@ -378,7 +378,7 @@ class robot:
                     cnn_out = forward_pass(pim)
 
                     if cnn_out==0: print("no one found")
-                    else: print("person_found")
+                    else: print("person found at pos: (",self.x-0.5*size,", ",self.y-0.5*size,") at angle: ", self.o_true+rad)
             
                 
         #cv.update()
@@ -617,13 +617,13 @@ class robot:
         #while 1:
         d_tr = 0
         n = self.node
-        #pos = n.last["/current_pose"]
-        #self.x = pos.grid_x+0.5*size
-        #self.y = pos.grid_y+0.5*size
-        #self.o_true = pos.yaw_deg*math.pi/180.0
-        o0 = n.last["/odom"]
-        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        pos = n.last["/current_pose"]
+        self.x = pos.grid_x+0.5*size
+        self.y = pos.grid_y+0.5*size
+        self.o_true = pos.yaw_deg*math.pi/180.0
+        #o0 = n.last["/odom"]
+        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
@@ -700,13 +700,13 @@ class robot:
                     self.nd += 1
                     self.mode = 0
                     
-        #pos = n.last["/current_pose"]
-        #self.x = pos.grid_x+0.5*size
-        #self.y = pos.grid_y+0.5*size
-        #self.o_true = pos.yaw_deg*math.pi/180.0
-        o0 = n.last["/odom"]
-        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        pos = n.last["/current_pose"]
+        self.x = pos.grid_x+0.5*size
+        self.y = pos.grid_y+0.5*size
+        self.o_true = pos.yaw_deg*math.pi/180.0
+        #o0 = n.last["/odom"]
+        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
