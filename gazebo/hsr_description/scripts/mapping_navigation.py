@@ -269,9 +269,9 @@ class robot:
 
     def lookat(self, x, y):
         if self.x==x and self.y==y: return
-        if y==self.y:
-            if x<self.x: self.o = math.pi
-            else: self.o = 0.0
+        if x==self.x:
+            if y<self.y: self.o = -0.5*math.pi
+            else: self.o = 0.5*math.pi
         elif x<self.x: self.o = math.atan((y-self.y)/(x-self.x))+math.pi
         else: self.o = (math.atan((y-self.y)/(x-self.x)))
         self.o = self.o%(2.0*math.pi)
