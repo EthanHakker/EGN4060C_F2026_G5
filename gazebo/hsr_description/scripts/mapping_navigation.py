@@ -263,9 +263,10 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for((du/6)/v, during=lambda: self.node.cmd.publish(tw))
+        self.node.spin_for((du)/v, during=lambda: self.node.cmd.publish(tw))
         self.v = 0.0
-        
+        tw.linear.x = self.v
+        self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(tw))
 
     def lookat(self, x, y):
         if self.x==x and self.y==y: return
