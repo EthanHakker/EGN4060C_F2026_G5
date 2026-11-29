@@ -41,6 +41,7 @@ class PoseNode(Node):
         )
 
         self.astar_refresh_timer = self.create_timer(0.05, self.pose_callback) # running at 20Hz
+        self.get_logger().info("Timer created successfully")
 
 
     def map_callback(self, msg: OccupancyGrid):    
@@ -115,10 +116,12 @@ def main(args=None):
     rclpy.init(args=args)
     node = PoseNode()
     try:
+        print("successfully spinning")
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
     finally:
+        print("node destroyed")
         node.destroy_node()
         rclpy.shutdown()
 
