@@ -270,7 +270,9 @@ class robot:
             for r in range(len(rs)):
                 if rs[r]<0.3: rs[r] = 10.0
             minr = min(rs)
-            if minr <0.5: break
+            if minr <0.5:
+                self.nd = 0
+                break
         self.v = 0.0
         tw.linear.x = self.v
         self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(tw))
