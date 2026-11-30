@@ -687,13 +687,7 @@ class Smoke(Node):
         super().__init__("hsr_smoke_test", parameter_overrides=[
             rclpy.parameter.Parameter("use_sim_time", rclpy.Parameter.Type.BOOL, True)])
         self.last = {}
-        self.create_subscription(
-            Pose,
-            '/model/hsr/pose',
-            self.pose_callback,
-            10
-        )
-        for topic, typ, qos in [("/joint_states", JointState, 10), ("/odom", Odometry, 10),
+        for topic, typ, qos in [("/joint_states", JointState, 10), ("/odom", Odometry, 10), ("/model/hsr/pose", Pose, 10),
                                 ("/scan", LaserScan, qos_profile_sensor_data),
                                 ("/front_range/scan", LaserScan, qos_profile_sensor_data),
                                 ("/camera/image_raw", Image, qos_profile_sensor_data),
