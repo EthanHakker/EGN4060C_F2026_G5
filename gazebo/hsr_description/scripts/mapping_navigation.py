@@ -25,6 +25,8 @@ from sensor_msgs.msg import CameraInfo, Image, JointState, LaserScan
 from custom_interface.msg import RobotPose
 from std_msgs.msg import Float64
 
+from geometry_msgs.msg import Pose
+
 import numpy as np
 import tensorflow as tf
 
