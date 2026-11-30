@@ -34,5 +34,25 @@
   <model name="fallen_column_1"><static>true</static><pose>7 5 0.28 0 1.5707963 0</pose><link name="body"><collision name="collision"><geometry><cylinder><radius>0.27</radius><length>2.0</length></cylinder></geometry></collision><visual name="visual"><geometry><cylinder><radius>0.27</radius><length>2.0</length></cylinder></geometry><material><ambient>0.66 0.62 0.57 1</ambient><diffuse>0.66 0.62 0.57 1</diffuse></material></visual></link></model>
   <model name="fallen_column_2"><static>true</static><pose>-7 -6 0.28 0 1.5707963 0</pose><link name="body"><collision name="collision"><geometry><cylinder><radius>0.27</radius><length>2.0</length></cylinder></geometry></collision><visual name="visual"><geometry><cylinder><radius>0.27</radius><length>2.0</length></cylinder></geometry><material><ambient>0.66 0.62 0.57 1</ambient><diffuse>0.66 0.62 0.57 1</diffuse></material></visual></link></model>
   <model name="fallen_column_3"><static>true</static><pose>7 -6 0.28 0 1.5707963 0</pose><link name="body"><collision name="collision"><geometry><cylinder><radius>0.27</radius><length>2.0</length></cylinder></geometry></collision><visual name="visual"><geometry><cylinder><radius>0.27</radius><length>2.0</length></cylinder></geometry><material><ambient>0.66 0.62 0.57 1</ambient><diffuse>0.66 0.62 0.57 1</diffuse></material></visual></link></model>
+
+  <!-- Human victims for search-and-rescue detection -->
+  <include>
+    <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+    <name>victim_1</name>
+    <pose>-8 3.5 0 0 0 1.2</pose>
+  </include>
+
+  <include>
+    <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+    <name>victim_2</name>
+    <pose>7 0 0 0 0 -1.0</pose>
+  </include>
+
+  <include>
+    <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+    <name>victim_3</name>
+    <pose>0 -6 0 0 0 2.4</pose>
+  </include>
+
 </world>
 </sdf>

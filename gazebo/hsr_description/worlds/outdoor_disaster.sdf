@@ -43,5 +43,25 @@
   <model name="rock_1"><static>true</static><pose>9 6 0.3 0 0 0</pose><link name="body"><collision name="collision"><geometry><cylinder><radius>0.7</radius><length>0.6</length></cylinder></geometry></collision><visual name="visual"><geometry><cylinder><radius>0.7</radius><length>0.6</length></cylinder></geometry><material><ambient>0.42 0.43 0.42 1</ambient><diffuse>0.42 0.43 0.42 1</diffuse></material></visual></link></model>
   <model name="rock_2"><static>true</static><pose>-4 5 0.3 0 0 0</pose><link name="body"><collision name="collision"><geometry><cylinder><radius>0.7</radius><length>0.6</length></cylinder></geometry></collision><visual name="visual"><geometry><cylinder><radius>0.7</radius><length>0.6</length></cylinder></geometry><material><ambient>0.42 0.43 0.42 1</ambient><diffuse>0.42 0.43 0.42 1</diffuse></material></visual></link></model>
   <model name="rock_3"><static>true</static><pose>5 -5 0.3 0 0 0</pose><link name="body"><collision name="collision"><geometry><cylinder><radius>0.7</radius><length>0.6</length></cylinder></geometry></collision><visual name="visual"><geometry><cylinder><radius>0.7</radius><length>0.6</length></cylinder></geometry><material><ambient>0.42 0.43 0.42 1</ambient><diffuse>0.42 0.43 0.42 1</diffuse></material></visual></link></model>
+
+  <!-- Human victims for search-and-rescue detection -->
+  <include>
+    <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+    <name>victim_1</name>
+    <pose>-10 4 0 0 0 1.2</pose>
+  </include>
+
+  <include>
+    <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+    <name>victim_2</name>
+    <pose>7 6 0 0 0 -1.0</pose>
+  </include>
+
+  <include>
+    <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+    <name>victim_3</name>
+    <pose>2 -8 0 0 0 2.4</pose>
+  </include>
+
 </world>
 </sdf>
