@@ -418,8 +418,8 @@ class robot:
                                         elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2)
                                         #cv.itemconfig(vis_grid[B][A],fill='red')
                         if self.map_arr[X][Y]>1: cv.itemconfig(vis_grid[B][A],fill='red')
-                        elif self.map_arr[X][Y]<=0: cv.itemconfig(vis_grid[Y][X],fill='black')
-                        elif: self.map_arr[X][Y]==10: cv.itemconfig(vis_grid[Y][X],fill='white')
+                        elif self.map_arr[X][Y]<1: cv.itemconfig(vis_grid[Y][X],fill='black')
+                        elif self.map_arr[X][Y]==1: cv.itemconfig(vis_grid[Y][X],fill='white')
 
 
     def find(self):
