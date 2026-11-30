@@ -16,6 +16,7 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 
+
 def generate_launch_description():
     pkg = get_package_share_directory("hsr_description")
     gz_launch = os.path.join(get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py")
@@ -59,4 +60,7 @@ def generate_launch_description():
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
              parameters=[{"config_file": os.path.join(pkg, "config", "ros_gz_bridge.yaml"),
                           "use_sim_time": True}]),
+
+        Node(package='ros_gz_bridge', executable='parameter_bridge', 
+             arguments=['/model/robot/pose@geometry_msgs/msg/Pose[gz.msgs.Pose'], output='screen'),
     ])
