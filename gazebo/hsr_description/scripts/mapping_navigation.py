@@ -297,7 +297,7 @@ class robot:
         #o0 = self.node.last["/odom"]                                                   # ROS
         #self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
         #self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
-        pos = self.node.pose_callback(n.last["/model/hsr/pose"])
+        pos = self.node.pose_callback(self.node.last["/model/hsr/pose"])
         self.x = pos[0]+0.5*size
         self.y = pos[1]+0.5*size
         self.o_true = pos[2]
@@ -313,7 +313,7 @@ class robot:
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
                 #self.get_pos()
-                pos = self.node.pose_callback(n.last["/model/hsr/pose"])
+                pos = self.node.pose_callback(self.node.last["/model/hsr/pose"])
                 self.x = pos[0]+0.5*size
                 self.y = pos[1]+0.5*size
                 self.o_true = pos[2]
