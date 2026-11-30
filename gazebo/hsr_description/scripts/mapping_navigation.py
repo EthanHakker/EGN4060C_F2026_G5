@@ -272,7 +272,6 @@ class robot:
             #    if rs[(r-30)%360]<0.27: rs2[r] = 10.0
             #    else: rs2[r] = rs[(r-30)%360]
             minr = rs[0] #min(rs)
-            if minr<0.27: minr = 10.0
             if minr <0.333:
                 print("too close")
                 tw.linear.x = -self.v
@@ -419,9 +418,9 @@ class robot:
                                         elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],4)
                                         elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2)
                                         #cv.itemconfig(vis_grid[B][A],fill='red')
-                        if self.map_arr[X][Y]==0: cv.itemconfig(vis_grid[Y][X],fill='black')
-                        elif self.nav_arr[X][Y]<1000: cv.itemconfig(vis_grid[Y][X],fill='white')
-                        else: cv.itemconfig(vis_grid[B][A],fill='red')
+                        if self.nav_arr[X][Y]>1000: cv.itemconfig(vis_grid[B][A],fill='red')
+                        elif self.map_arr[X][Y]==0: cv.itemconfig(vis_grid[Y][X],fill='black')
+                        else: cv.itemconfig(vis_grid[Y][X],fill='white')
 
 
     def find(self):
