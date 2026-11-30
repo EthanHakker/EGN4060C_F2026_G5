@@ -267,16 +267,17 @@ class robot:
         for tfd in range(int(5*(du)/v)):
             self.node.spin_for(0.2, during=lambda: self.node.cmd.publish(tw))          # ROS
             rs = self.node.last["/scan"].ranges
-            rs2 = [0.0 for r in range(60)]
-            for r in range(60):
-                if rs[(r-30)%360]<0.27: rs2[r] = 10.0
-                else: rs2[r] = rs[(r-30)%360]
-            minr = min(rs)
+            #rs2 = [0.0 for r in range(60)]
+            #for r in range(60):
+            #    if rs[(r-30)%360]<0.27: rs2[r] = 10.0
+            #    else: rs2[r] = rs[(r-30)%360]
+            minr = rs[0] #min(rs)
+            if minr<0.27: minr = 10.0
             if minr <0.333:
                 print("too close")
                 tw.linear.x = -self.v
                 self.node.spin_for(0.4, during=lambda: self.node.cmd.publish(tw))
-                if nd!=1: self.nd = 1024
+                if self.nd!=1: self.nd = 1024
                 break
         self.v = 0.0
         tw.linear.x = self.v
