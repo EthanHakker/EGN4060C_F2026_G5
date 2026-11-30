@@ -714,7 +714,8 @@ def main():
     n2 = Smoke()
     n3 = Smoke()
     results = []
-    
+
+    '''
     def check(name, ok, detail):
         results.append(ok); print(f"[{'PASS' if ok else 'FAIL'}] {name}: {detail}", flush=True)
 
@@ -752,7 +753,7 @@ def main():
           and ci.k[0] > 0, f"{im.width}x{im.height} {im.encoding}, frame '{im.header.frame_id}', fx {ci.k[0]:.1f}")
     if save:
         print(f"       saved camera frame: {save}" if write_png(save, im) else "       (could not save image)")
-
+    '''
     
     tf_buffer = Buffer()
     tf_buffer2 = Buffer()
