@@ -102,7 +102,7 @@ class PoseNode(Node):
         pose_msg.header.frame_id = 'map'
 
         pose_msg.world_x = float(w_x)
-        pose_msg.world_x = float(w_y)
+        pose_msg.world_y = float(w_y)
         pose_msg.yaw = float(yaw)
 
         pose_msg.grid_x = int(grid_x)
