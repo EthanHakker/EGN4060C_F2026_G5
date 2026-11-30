@@ -271,7 +271,8 @@ class robot:
                 if rs[r]<0.3: rs[r] = 10.0
             minr = min(rs)
             if minr <0.5:
-                self.nd = 0
+                print("too close")
+                self.nd = 1024
                 break
         self.v = 0.0
         tw.linear.x = self.v
