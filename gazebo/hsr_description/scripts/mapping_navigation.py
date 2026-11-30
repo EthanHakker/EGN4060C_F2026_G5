@@ -426,12 +426,12 @@ class robot:
                                     if dab<=2:
                                         A=int(max(0,min(size*detail-1,X+a-5)))
                                         B=int(max(0,min(size*detail-1,Y+b-5)))
-                                        if dab==0: self.nav_arr[A][B] = 10000
-                                        elif dab==1: self.nav_arr[A][B] = max(self.nav_arr[A][B],257)
-                                        elif dab==2: self.nav_arr[A][B] = max(self.nav_arr[A][B],65)
-                                        elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],17)
-                                        elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],9)
-                                        elif dab==5: self.nav_arr[A][B] = max(self.nav_arr[A][B],5)
+                                        if dab==0: self.nav_arr[A][B] = 1000000
+                                        elif dab==1: self.nav_arr[A][B] = max(self.nav_arr[A][B],32769)
+                                        elif dab==2: self.nav_arr[A][B] = max(self.nav_arr[A][B],4097)
+                                        elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],513)
+                                        elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],65)
+                                        elif dab==5: self.nav_arr[A][B] = max(self.nav_arr[A][B],9)
                                         #cv.itemconfig(vis_grid[B][A],fill='red')
                         #if self.map_arr[X][Y]>1: cv.itemconfig(vis_grid[B][A],fill='red')
                         #elif self.map_arr[X][Y]<1: cv.itemconfig(vis_grid[Y][X],fill='black')
@@ -470,6 +470,7 @@ class robot:
                 if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
             s+=1
         s=1
+        '''
         while s<size*detail:
             X = max(1,min(size*detail-2,x+s))
             Y = max(1,min(size*detail-2,y))
@@ -497,7 +498,8 @@ class robot:
                 Y = max(1,min(size*detail-2,y-n-1))
                 if self.map_arr[X][Y]==0: return [X,Y]
             s+=1
-        #print("no more")
+        '''
+        print("no more")
         return [-1,-1]
 
     def closest(self, x, y):
@@ -507,7 +509,7 @@ class robot:
                 temp_v = self.map_arr[x+a-2][y+b-2]
                 if temp_v>1: return False
                 total += temp_v
-        if total>10: return True
+        if total>6: return True
         return False
         #choose = True
         #d = h(x-self.x, y-self.y)
