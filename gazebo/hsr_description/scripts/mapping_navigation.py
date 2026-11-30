@@ -379,7 +379,8 @@ class robot:
                     map_val = self.map_dist(n/detail,rad)
                     if map_val==-1: break
                     temp_val = 0
-                    if n==int(curD*detail)-1: temp_val = 1
+                    if curD<8.0 and n==int(curD*detail)-1: temp_val = 1
+                    
                     
                     if map_val==0:
                         if temp_val==0:
