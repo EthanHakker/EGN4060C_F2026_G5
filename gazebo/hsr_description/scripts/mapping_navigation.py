@@ -267,8 +267,10 @@ class robot:
         for tfd in range(int(5*(du)/v)):
             self.node.spin_for(0.2, during=lambda: self.node.cmd.publish(tw))          # ROS
             rs = self.node.last["/scan"].ranges
-            for r in range(len(rs)):
-                if rs[r]<0.27: rs[r] = 10.0
+            rs2 = [0.0 for r in range(60)]
+            for r in range(60):
+                if rs[(r-30)%360]<0.27: rs2[r] = 10.0
+                else: rs2[r] = rs[(r-30)%360]
             minr = min(rs)
             if minr <0.333
                 print("too close")
