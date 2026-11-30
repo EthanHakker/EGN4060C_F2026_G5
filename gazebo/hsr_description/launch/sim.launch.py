@@ -62,5 +62,5 @@ def generate_launch_description():
                           "use_sim_time": True}]),
 
         Node(package='ros_gz_bridge', executable='parameter_bridge', 
-             arguments=['/model/robot/pose@geometry_msgs/msg/Pose[gz.msgs.Pose'], output='screen'),
+             arguments=['/model/hsr/pose@geometry_msgs/msg/Pose[gz.msgs.Pose'], output='screen'),
     ])
