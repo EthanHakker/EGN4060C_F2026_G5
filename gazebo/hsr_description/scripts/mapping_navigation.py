@@ -172,7 +172,7 @@ window_size = 750
 cv = tk.Canvas(root, width=window_size, height=window_size, bg='white')
 cv.pack(anchor=tk.CENTER, expand=True)
 
-size = 10
+size = 22
 detail = 6
 grid = [[0 for n in range(size*detail)] for m in range(size*detail)]
 dt = 1
@@ -584,7 +584,8 @@ class robot:
             n+=1
             cur_dif = [self.pth[n][0]-self.pth[n-1][0],self.pth[n][1]-self.pth[n-1][1]]
             if cur_dif!=dif: break
-        self.nd = n
+        if n<=1: self.nd = 1
+        else: self.nd = n-1
 
     def map(self):
         global t
