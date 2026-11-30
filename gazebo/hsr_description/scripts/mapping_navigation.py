@@ -274,7 +274,7 @@ class robot:
             if minr <0.375:
                 print("too close")
                 tw.linear.x = -self.v
-                self.node.spin_for(0.4, during=lambda: self.node.cmd.publish(tw))
+                self.node.spin_for(0.8, during=lambda: self.node.cmd.publish(tw))
                 if self.nd!=1: self.nd = 1024
                 break
         self.v = 0.0
@@ -346,6 +346,8 @@ class robot:
         y = int((self.y+math.sin(self.o_true+o)*du)*detail)
         if x<0 or x>=size*detail or y<0 or y>=size*detail: return
         self.map_arr[x][y] = val
+        if val==1: cv.itemconfig(vis_grid[y][x],fill='white')
+        elif val>1: cv.itemconfig(vis_grid[y][x],fill='red')
     
     def dist(self, o=0):
         #for n in range(self.vision*5):
@@ -371,15 +373,12 @@ class robot:
                     if map_val==0:
                         if temp_val==0:
                             self.map_add(n/detail,rad, 1)
-                            cv.itemconfig(vis_grid[Y][X],fill='white')
                         else:
                             self.map_add(n/detail,rad, 2)
-                            cv.itemconfig(vis_grid[B][A],fill='red')
                             break
                     else:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
-                            cv.itemconfig(vis_grid[B][A],fill='red')
                             break
                 if theta%45 == 0:
                     th30 = ((rad+math.pi)%(2.0*math.pi))-math.pi
@@ -409,17 +408,18 @@ class robot:
                             self.nav_arr[X][Y] = max(self.nav_arr[X][Y],1)
                             #cv.itemconfig(vis_grid[Y][X],fill='white')
                         elif map_val>1:
-                            for a in range(9):
-                                for b in range(9):
-                                    dab = abs(a-4)+abs(b-4)
+                            for a in range(11):
+                                for b in range(11):
+                                    dab = abs(a-5)+abs(b-5)
                                     if dab<=2:
-                                        A=int(max(0,min(size*detail-1,X+a-4)))
-                                        B=int(max(0,min(size*detail-1,Y+b-4)))
+                                        A=int(max(0,min(size*detail-1,X+a-5)))
+                                        B=int(max(0,min(size*detail-1,Y+b-5)))
                                         if dab==0: self.nav_arr[A][B] = 10000
                                         elif dab==1: self.nav_arr[A][B] = max(self.nav_arr[A][B],256)
                                         elif dab==2: self.nav_arr[A][B] = max(self.nav_arr[A][B],32)
-                                        elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],4)
-                                        elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2)
+                                        elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],8)
+                                        elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],4)
+                                        elif dab==5: self.nav_arr[A][B] = max(self.nav_arr[A][B],2)
                                         #cv.itemconfig(vis_grid[B][A],fill='red')
                         #if self.map_arr[X][Y]>1: cv.itemconfig(vis_grid[B][A],fill='red')
                         #elif self.map_arr[X][Y]<1: cv.itemconfig(vis_grid[Y][X],fill='black')
