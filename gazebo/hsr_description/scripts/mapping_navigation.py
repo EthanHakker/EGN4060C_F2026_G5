@@ -272,7 +272,7 @@ class robot:
                 if rs[(r-30)%360]<0.27: rs2[r] = 10.0
                 else: rs2[r] = rs[(r-30)%360]
             minr = min(rs)
-            if minr <0.333
+            if minr <0.333:
                 print("too close")
                 tw.linear.x = -self.v
                 self.node.spin_for(0.4, during=lambda: self.node.cmd.publish(tw))
