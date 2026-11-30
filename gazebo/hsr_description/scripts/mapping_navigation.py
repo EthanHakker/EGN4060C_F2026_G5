@@ -165,10 +165,10 @@ def forward_pass(image_array):
 
 # ------------ mapping and navigation ------------ #
 root = tk.Tk()
-root.geometry('800x800')
+root.geometry('960x960')
 root.title('Canvas Demo')
 
-window_size = 750
+window_size = 900
 cv = tk.Canvas(root, width=window_size, height=window_size, bg='white')
 cv.pack(anchor=tk.CENTER, expand=True)
 
@@ -373,6 +373,7 @@ class robot:
             if True: #not (theta<=20 and theta>=16):
                 rad = (theta)*math.pi/180
                 curD = self.dist(theta*math.pi/180) #self.dist(self.o_true+(theta+0)*math.pi/180)
+                if curD==0.0: curD = self.vision
                 #print("dist at",theta,"is: ",curD)
                 for n in range(int(curD*detail)):
                     map_val = self.map_dist(n/detail,rad)
