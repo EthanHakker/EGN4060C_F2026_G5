@@ -587,9 +587,13 @@ class robot:
         #self.x = pos.world_x+0.5*size
         #self.y = pos.world_y+0.5*size
         #self.o_true = pos.yaw_deg*math.pi/180.0 
-        o0 = n.last["/odom"]                                                                     # ROS
-        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        #o0 = n.last["/odom"]                                                                     # ROS
+        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        pos = self.node.pose_callback(n.last["/model/hsr/pose"])
+        self.x = pos[0]+0.5*size
+        self.y = pos[1]+0.5*size
+        self.o_true = pos[2]
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
@@ -656,9 +660,13 @@ class robot:
         #self.x = pos.world_x+0.5*size
         #self.y = pos.world_y+0.5*size
         #self.o_true = pos.yaw_deg*math.pi/180.0
-        o0 = n.last["/odom"]                                                                    # ROS
-        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        #o0 = n.last["/odom"]                                                                    # ROS
+        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        pos = self.node.pose_callback(n.last["/model/hsr/pose"])
+        self.x = pos[0]+0.5*size
+        self.y = pos[1]+0.5*size
+        self.o_true = pos[2]
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
@@ -677,6 +685,12 @@ class Smoke(Node):
         super().__init__("hsr_smoke_test", parameter_overrides=[
             rclpy.parameter.Parameter("use_sim_time", rclpy.Parameter.Type.BOOL, True)])
         self.last = {}
+        self.create_subscription(
+            Pose,
+            '/model/hsr/pose',
+            self.pose_callback,
+            10
+        )
         for topic, typ, qos in [("/joint_states", JointState, 10), ("/odom", Odometry, 10),
                                 ("/scan", LaserScan, qos_profile_sensor_data),
                                 ("/front_range/scan", LaserScan, qos_profile_sensor_data),
@@ -691,6 +705,32 @@ class Smoke(Node):
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL
         )
+
+    def pose_callback(self, msg):
+
+        x = msg.position.x
+        y = msg.position.y
+        z = msg.position.z
+
+        qx = msg.orientation.x
+        qy = msg.orientation.y
+        qz = msg.orientation.z
+        qw = msg.orientation.w
+
+        yaw = math.atan2(
+            2.0 * (qw * qz + qx * qy),
+            1.0 - 2.0 * (qy * qy + qz * qz)
+        )
+
+        yaw_deg = math.degrees(yaw)
+        
+        return [x,y,yaw]
+
+        #self.get_logger().info(
+        #    f'Ground truth: '
+        #    f'x={x:.3f}, y={y:.3f}, z={z:.3f}, '
+        #    f'yaw={yaw_deg:.2f} deg'
+        #)
         
     def stop(self):
         stop_cmd = Twist()
