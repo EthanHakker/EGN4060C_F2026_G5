@@ -1,335 +1,340 @@
-# HSR Search and Rescue Robot Simulation
+# HSR Robot Description and Multi-Robot Simulation
 
-**EGN 4060C - Introduction to Robotics | Fall 2026 | Group 5**
+## Overview
 
-## Project Overview
+The `hsr_description` ROS 2 package contains the robot model, simulation configuration, sensors, Gazebo plugins, and launch files for the Robotic Search in Hazardous Environments project.
 
-This project involves developing a mobile search and rescue robot capable of navigating hazardous environments, mapping its surroundings, and identifying people using computer vision.
+The package supports both the original single-robot simulation and an additional three-robot configuration.
 
-The robot was designed in SOLIDWORKS and imported into Gazebo for simulation and testing. The simulation uses ROS 2 to communicate with the robot's sensors and control its movement.
+The multi-robot implementation allows three HSR robots to operate simultaneously within the same Gazebo world while maintaining independent velocity control and separate ROS 2 topic namespaces.
 
-The ultimate goal is to integrate SLAM, A* path planning, and CNN-based human detection into a functioning autonomous search system.
+## Robot Design
 
-## Team Members
+The simulated HSR robot is a four-wheeled mobile search-and-rescue platform designed for operation in hazardous environments.
+
+The robot includes:
+
+- Four-wheel mobile base
+- LiDAR sensor
+- Camera with pan-tilt functionality
+- Front distance sensor
+- IMU
+- Additional sensing components
+
+The robot was originally designed in CAD and exported for simulation in Gazebo.
+
+### Approximate Physical Specifications
+
+| Parameter | Value |
+|---|---|
+| Chassis dimensions | 400 × 300 × 120 mm |
+| Chassis material | Aluminum 6061 |
+| Wheel diameter | 150 mm |
+| Wheel width | 30 mm |
+| Overall envelope | 430 × 400 × 340 mm |
+| Approximate total mass | 6.67 kg |
+| Ground clearance | 65 mm |
+
+These dimensions describe the modeled robot configuration.
+
+## Package Structure
+
+```text
+hsr_description/
+├── config/
+│   ├── ros_gz_bridge_multi.yaml
+│   └── ...
+├── docs/
+├── hooks/
+├── launch/
+│   ├── sim.launch.py
+│   ├── multi_robot.launch.py
+│   └── ...
+├── meshes/
+├── scripts/
+├── urdf/
+│   ├── hsr_multi.urdf.xacro
+│   ├── hsr_multi.gazebo.xacro
+│   └── ...
+├── worlds/
+│   ├── hsr_test_world.sdf
+│   └── hsr_human_detection_world.sdf
+└── README.md
+```
+
+## Single-Robot Configuration
+
+The original simulation is launched using:
+
+```bash
+ros2 launch hsr_description sim.launch.py
+```
+
+This configuration uses the original robot description, Gazebo plugins, and ROS 2 topics.
+
+The original single-robot files are preserved to maintain compatibility with existing development.
+
+## Multi-Robot Configuration
+
+The multi-robot system is launched using:
+
+```bash
+ros2 launch hsr_description multi_robot.launch.py
+```
+
+This launch file starts Gazebo, generates the robot descriptions, spawns three independent robot models, and configures the ROS 2/Gazebo topic bridges.
+
+### Robot Spawn Locations
+
+| Robot | X (m) | Y (m) | Namespace |
+|---|---:|---:|---|
+| hsr_1 | 0.0 | 0.0 | `/hsr_1` |
+| hsr_2 | 1.5 | 0.0 | `/hsr_2` |
+| hsr_3 | -1.5 | 0.0 | `/hsr_3` |
+
+### Multi-Robot Files
+
+**`launch/multi_robot.launch.py`**
+
+Launches Gazebo and spawns three robots at separate locations. Each robot receives an independent namespace and robot state publisher.
+
+**`urdf/hsr_multi.urdf.xacro`**
+
+Contains the robot description used by the multi-robot simulation.
+
+Introduces the `robot_namespace` argument, allowing the same robot model to be instantiated multiple times.
+
+**`urdf/hsr_multi.gazebo.xacro`**
+
+Contains the Gazebo plugin and sensor configuration for the multi-robot system.
+
+Uses robot-specific topic names and frame identifiers to avoid conflicts between the three robots.
+
+**`config/ros_gz_bridge_multi.yaml`**
+
+Defines the ROS 2/Gazebo bridges for the multi-robot system.
+
+Provides separate topic mappings for each robot while sharing the simulation clock.
+
+## ROS 2 Namespaces and Topics
+
+Each robot publishes and subscribes to topics using its own namespace.
+
+| Function | HSR 1 | HSR 2 | HSR 3 |
+|---|---|---|---|
+| Velocity | `/hsr_1/cmd_vel` | `/hsr_2/cmd_vel` | `/hsr_3/cmd_vel` |
+| Odometry | `/hsr_1/odom` | `/hsr_2/odom` | `/hsr_3/odom` |
+| LiDAR | `/hsr_1/scan` | `/hsr_2/scan` | `/hsr_3/scan` |
+| Camera | `/hsr_1/camera/image_raw` | `/hsr_2/camera/image_raw` | `/hsr_3/camera/image_raw` |
+
+Additional namespaced topics include:
+
+```text
+/hsr_1/front_range/scan
+/hsr_1/camera/camera_info
+/hsr_1/camera_pan/cmd_pos
+/hsr_1/joint_states
+/hsr_1/tf
+```
+
+Equivalent topics are configured for HSR 2 and HSR 3.
+
+The multi-robot bridge configuration includes 28 bridge entries, including a shared `/clock` bridge.
+
+### Checking Available Topics
+
+```bash
+ros2 topic list
+```
+
+### Checking LiDAR Data
+
+```bash
+ros2 topic echo /hsr_1/scan
+```
+
+### Checking Camera Data
+
+```bash
+ros2 topic hz /hsr_1/camera/image_raw
+```
+
+### Checking Odometry
+
+```bash
+ros2 topic echo /hsr_1/odom
+```
+
+Sensor topics are configured, but complete validation of all three robots' sensor streams is still pending.
+
+## Independent Robot Movement
+
+Each robot can be controlled individually using its velocity topic.
+
+Example for HSR 1:
+
+```bash
+ros2 topic pub -r 10 /hsr_1/cmd_vel geometry_msgs/msg/Twist \
+"{linear: {x: 0.3}, angular: {z: 0.0}}"
+```
+
+Example for HSR 2:
+
+```bash
+ros2 topic pub -r 10 /hsr_2/cmd_vel geometry_msgs/msg/Twist \
+"{linear: {x: 0.3}, angular: {z: 0.0}}"
+```
+
+Example for HSR 3:
+
+```bash
+ros2 topic pub -r 10 /hsr_3/cmd_vel geometry_msgs/msg/Twist \
+"{linear: {x: 0.3}, angular: {z: 0.0}}"
+```
+
+Stop continuous publishing with `Ctrl+C`, then explicitly publish zero velocity if necessary.
+
+### Verification Results
+
+The three-robot simulation was successfully launched in Gazebo.
+
+Each robot was individually commanded to move forward.
+
+**Test 1:** HSR 1 moved while HSR 2 and HSR 3 remained stationary.
+
+**Test 2:** HSR 2 moved while HSR 1 and HSR 3 remained stationary.
+
+**Test 3:** HSR 3 moved while HSR 1 and HSR 2 remained stationary.
+
+All three tests passed, demonstrating independent robot velocity control.
+
+Simultaneous autonomous navigation and coordinated exploration have not yet been validated.
+
+## Simulation Worlds
+
+### Standard Test Environment
+
+```text
+worlds/hsr_test_world.sdf
+```
+
+The default environment used for testing robot spawning, movement, and Gazebo functionality.
+
+### Human Detection Environment
+
+```text
+worlds/hsr_human_detection_world.sdf
+```
+
+Contains two stationary human models intended for camera-based human detection testing.
+
+The multi-robot launch file supports selecting a different world through its `world` argument.
+
+Example:
+
+```bash
+ros2 launch hsr_description multi_robot.launch.py \
+world:=$HOME/hsr_ws/src/hsr_description/worlds/hsr_human_detection_world.sdf
+```
+
+The three-robot configuration has not yet been fully tested in this environment.
+
+## Integration With Autonomous Systems
+
+The multi-robot configuration provides the simulation foundation for the following project components.
+
+### SLAM
+
+Each robot has a separately configured LiDAR topic for mapping and localization.
+
+SLAM integration will require appropriate robot-specific topic remapping and coordinate-frame configuration.
+
+### A* Path Planning
+
+A* navigation can use robot-specific maps, localization data, and planned routes.
+
+Each robot's velocity commands can be sent independently through its `/cmd_vel` topic.
+
+### CNN Human Detection
+
+Each robot has a separately configured camera topic intended to support image-based human detection.
+
+The human-detection world provides simulated victim models for testing.
+
+### Multi-Robot Coordination
+
+Future development may include:
+
+- Autonomous navigation for each robot
+- Independent mapping and exploration
+- Sharing information between robots
+- Coordinated search strategies
+- Human detection and victim localization
+
+## Troubleshooting
+
+### Missing Robots or Unexpected Simulation Behavior
+
+Multiple Gazebo server instances may interfere with robot spawning or topic communication.
+
+Check the active models:
+
+```bash
+gz model --list
+```
+
+If using WSL2 and multiple Gazebo instances remain active, close the Ubuntu terminals and execute the following command in Windows PowerShell:
+
+```powershell
+wsl --shutdown
+```
+
+Restart Ubuntu, source the ROS 2 workspace, and relaunch the simulation.
+
+### Missing ROS 2 Topics
+
+Verify that the workspace has been sourced:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/hsr_ws/install/setup.bash
+```
+
+Then check:
+
+```bash
+ros2 topic list
+ros2 node list
+```
+
+## Development Status
+
+| Component | Status |
+|---|---|
+| Original single-robot simulation | Implemented |
+| Three-robot spawning | Tested |
+| Independent robot movement | Tested |
+| Separate robot namespaces | Implemented |
+| ROS 2/Gazebo topic bridging | Implemented |
+| Per-robot sensor validation | Pending |
+| SLAM integration | Pending |
+| A* path planning | Pending |
+| CNN human detection | Pending |
+| Autonomous multi-robot coordination | Future development |
+
+## Contributors
+
+EGN4060C, Fall 2026
+
+University of Central Florida
 
 - Ethan Hacker
 - Alfred Woodny Pierre
 - Jahdiel Dones
 - Yasmany Rodriguez
 
-## Robot Design
+### Multi-Robot Simulation
 
-The robot features:
+The multi-robot configuration was implemented and tested by Yasmany Rodriguez.
 
-- Four-wheel skid-steer drive system
-- 2D LiDAR sensor for environmental mapping
-- Rotating RGB camera for human detection
-- Front-facing distance sensor for obstacle detection
-- Odometry for tracking robot movement
-- Aluminum chassis designed in SOLIDWORKS
-
-The robot's CAD assembly was exported into meshes and converted into a ROS 2-compatible simulation package.
-
-## Software Requirements
-
-The simulation was developed and tested using:
-
-- Ubuntu 24.04 LTS
-- ROS 2 Jazzy
-- Gazebo Harmonic
-- Python 3
-- ROS 2 Gazebo integration (`ros_gz`)
-- ROS 2 Colcon build tools
-
-Windows users can run Ubuntu through WSL2 without replacing Windows or dual-booting.
-
-## Installation
-
-### 1. Install ROS 2 Jazzy
-
-Follow the official installation instructions:
-
-https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html
-
-Install the required packages after configuring the ROS 2 repository:
-
-```bash
-sudo apt update
-sudo apt install -y ros-jazzy-desktop ros-dev-tools
-sudo apt install -y ros-jazzy-ros-gz
-```
-
-### 2. Clone the repository
-
-```bash
-cd ~
-git clone https://github.com/EthanHakker/EGN4060C_F2026_G5.git
-```
-
-### 3. Create the ROS 2 workspace
-
-```bash
-mkdir -p ~/hsr_ws/src
-cp -r ~/EGN4060C_F2026_G5/gazebo/hsr_description ~/hsr_ws/src/
-```
-
-### 4. Install dependencies and build
-
-```bash
-cd ~/hsr_ws
-source /opt/ros/jazzy/setup.bash
-```
-
-If rosdep has not been initialized:
-
-```bash
-sudo rosdep init
-```
-
-Then run:
-
-```bash
-rosdep update
-rosdep install --from-paths src --ignore-src -r -y
-colcon build --symlink-install
-source install/setup.bash
-```
-
-## Running the Simulation
-
-### Original Test Environment
-
-The original simulation contains an 8 m × 8 m test arena with walls, a doorway, debris, and obstacles.
-
-Launch it using:
-
-```bash
-ros2 launch hsr_description sim.launch.py
-```
-
-This launches the original `hsr_test_world.sdf` environment.
-
-### Human Detection Environment
-
-A second world was created specifically for testing human detection.
-
-**World file:** `hsr_human_detection_world.sdf`
-
-It contains:
-
-- The original test arena
-- Two stationary human models
-- Interior walls and obstacles
-- The HSR robot
-
-The human models are named `victim_1` and `victim_2`.
-
-Their positions are:
-
-| Model | X (m) | Y (m) |
-|---|---|---|
-| victim_1 | 3.0 | 3.0 |
-| victim_2 | -2.5 | -2.5 |
-
-Launch the human-detection world:
-
-```bash
-ros2 launch hsr_description sim.launch.py \
-world:=$HOME/hsr_ws/src/hsr_description/worlds/hsr_human_detection_world.sdf
-```
-
-The human models are loaded from Gazebo Fuel. An internet connection may be required during the first launch.
-
-Both human models have been successfully loaded and visually verified in Gazebo.
-
-## ROS 2 Topics
-
-The following interfaces have been identified and tested in the simulation.
-
-| Topic | Message Type | Purpose |
-|---|---|---|
-| `/scan` | `sensor_msgs/msg/LaserScan` | LiDAR measurements |
-| `/front_range/scan` | `sensor_msgs/msg/LaserScan` | Front distance sensor |
-| `/cmd_vel` | `geometry_msgs/msg/Twist` | Linear and angular velocity commands |
-| `/odom` | `nav_msgs/msg/Odometry` | Robot position and orientation estimates |
-| `/camera/image_raw` | `sensor_msgs/msg/Image` | RGB camera images |
-| `/camera/camera_info` | `sensor_msgs/msg/CameraInfo` | Camera calibration information |
-| `/camera_pan/cmd_pos` | `std_msgs/msg/Float64` | Camera pan control |
-| `/joint_states` | `sensor_msgs/msg/JointState` | Robot joint states |
-
-To view the available topics, open another Ubuntu terminal and run:
-
-```bash
-source /opt/ros/jazzy/setup.bash
-source ~/hsr_ws/install/setup.bash
-ros2 topic list -t
-```
-
-## Sensor Testing
-
-### LiDAR
-
-```bash
-ros2 topic echo /scan --once
-```
-
-### Front Distance Sensor
-
-```bash
-ros2 topic echo /front_range/scan --once
-```
-
-### Odometry
-
-```bash
-ros2 topic echo /odom --once
-```
-
-All three topics have been verified to publish data successfully.
-
-Odometry provides the robot's estimated position and orientation. SLAM-based localization will be integrated separately to support mapping and navigation.
-
-## Manual Robot Control
-
-Install the keyboard controller:
-
-```bash
-sudo apt install -y ros-jazzy-teleop-twist-keyboard
-```
-
-With Gazebo running, open another terminal and run:
-
-```bash
-source /opt/ros/jazzy/setup.bash
-source ~/hsr_ws/install/setup.bash
-
-ros2 run teleop_twist_keyboard teleop_twist_keyboard \
---ros-args -r cmd_vel:=/cmd_vel
-```
-
-Basic controls:
-
-| Key | Action |
-|---|---|
-| `i` | Move forward |
-| `,` | Move backward |
-| `j` | Rotate left |
-| `l` | Rotate right |
-| `k` | Stop |
-
-The robot has been successfully driven through the Gazebo environment using ROS 2 velocity commands.
-
-## Camera Testing
-
-The robot includes a rotating RGB camera.
-
-To view the camera feed, install the image viewer:
-
-```bash
-sudo apt install -y ros-jazzy-rqt-image-view
-```
-
-Then launch it:
-
-```bash
-ros2 run rqt_image_view rqt_image_view
-```
-
-Select:
-
-```text
-/camera/image_raw
-```
-
-This displays the robot's live camera feed.
-
-### Camera Rotation
-
-The camera can be rotated using ROS 2 commands.
-
-Neutral position:
-
-```bash
-ros2 topic pub --once /camera_pan/cmd_pos \
-std_msgs/msg/Float64 "{data: 0.0}"
-```
-
-Rotate approximately 90 degrees:
-
-```bash
-ros2 topic pub --once /camera_pan/cmd_pos \
-std_msgs/msg/Float64 "{data: 1.57}"
-```
-
-Rotate approximately -90 degrees:
-
-```bash
-ros2 topic pub --once /camera_pan/cmd_pos \
-std_msgs/msg/Float64 "{data: -1.57}"
-```
-
-### Human Detection Camera Test
-
-The human-detection world has been tested successfully.
-
-The robot was manually driven toward one of the simulated human models while monitoring `/camera/image_raw` using `rqt_image_view`.
-
-The camera successfully captured a human model, including its head, torso, arms, and legs.
-
-This confirms that the simulation can provide camera images containing human targets for future neural network testing.
-
-**Note:** Human detection by a CNN has not yet been implemented or validated. The current test confirms camera visibility, not automated recognition.
-
-## Mapping and Autonomous Navigation
-
-The simulation provides the sensor and control interfaces needed for integrating the team's mapping and navigation algorithms.
-
-Relevant topics include:
-
-- `/scan` for LiDAR measurements
-- `/odom` for odometry-based pose estimates
-- `/cmd_vel` for robot movement commands
-- `/tf` and `/tf_static` for coordinate transforms
-
-Planned software integration includes:
-
-1. SLAM-based mapping and localization
-2. A* path planning
-3. Autonomous robot movement
-4. Obstacle avoidance
-5. CNN-based human detection
-6. Reporting detected human locations
-
-These components will be developed and integrated with the Gazebo simulation as the project progresses.
-
-## Current Development Status
-
-| Component | Status |
-|---|---|
-| SOLIDWORKS robot model | Complete |
-| Robot Gazebo simulation | Working |
-| Four-wheel movement | Verified |
-| LiDAR sensor output | Verified |
-| Front distance sensor output | Verified |
-| Odometry output | Verified |
-| ROS 2 velocity control | Verified |
-| Camera image output | Verified |
-| Camera rotation | Verified |
-| Human models in Gazebo | Complete |
-| Human visibility through robot camera | Verified |
-| SLAM integration | Pending |
-| Autonomous navigation | Pending |
-| CNN human detection | Pending |
-| Full system integration | Pending |
-
-## Notes
-
-- The original test world is preserved separately from the human-detection world.
-- The human-detection world uses stationary human models for initial testing.
-- The robot's original CAD geometry does not need to be modified to run the human-detection environment.
-- Gazebo Fuel resources may require an internet connection during initial loading.
-- All verified simulation tests were performed using ROS 2 Jazzy and Gazebo Harmonic on Ubuntu 24.04 through WSL2.
-
-## Project Goal
-
-The final objective is to demonstrate a simulated search and rescue robot capable of autonomously exploring an environment, mapping its surroundings, navigating around obstacles, detecting people through its camera, and reporting their locations.
+Commit: [5f834de](https://github.com/EthanHakker/EGN4060C_F2026_G5/commit/5f834de)
