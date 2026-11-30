@@ -268,11 +268,10 @@ class robot:
             self.node.spin_for(0.2, during=lambda: self.node.cmd.publish(tw))          # ROS
             rs = self.node.last["/scan"].ranges
             #rs2 = [0.0 for r in range(60)]
-            #for r in range(60):
-            #    if rs[(r-30)%360]<0.27: rs2[r] = 10.0
-            #    else: rs2[r] = rs[(r-30)%360]
-            minr = rs[180] #min(rs)
-            if minr <0.333:
+            for r in range(360):
+                if rs[r]<0.25: rs[r] = 10.0
+            minr = min(rs)
+            if minr <0.375:
                 print("too close")
                 tw.linear.x = -self.v
                 self.node.spin_for(0.4, during=lambda: self.node.cmd.publish(tw))
@@ -419,8 +418,8 @@ class robot:
                                         elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2)
                                         #cv.itemconfig(vis_grid[B][A],fill='red')
                         if self.map_arr[X][Y]>1: cv.itemconfig(vis_grid[B][A],fill='red')
-                        elif self.map_arr[X][Y]==0: cv.itemconfig(vis_grid[Y][X],fill='black')
-                        else: cv.itemconfig(vis_grid[Y][X],fill='white')
+                        elif self.map_arr[X][Y]<=0: cv.itemconfig(vis_grid[Y][X],fill='black')
+                        elif: self.map_arr[X][Y]==10: cv.itemconfig(vis_grid[Y][X],fill='white')
 
 
     def find(self):
