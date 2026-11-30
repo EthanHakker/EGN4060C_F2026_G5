@@ -369,13 +369,17 @@ class robot:
                     if n==int(curD*detail)-1: temp_val = 1
                     
                     if map_val==0:
-                        if temp_val==0: self.map_add(n/detail,rad, 1)
+                        if temp_val==0:
+                            self.map_add(n/detail,rad, 1)
+                            cv.itemconfig(vis_grid[Y][X],fill='white')
                         else:
                             self.map_add(n/detail,rad, 2)
+                            cv.itemconfig(vis_grid[B][A],fill='red')
                             break
                     else:
                         if temp_val!=0:
                             self.map_add(n/detail,rad, map_val+1)
+                            cv.itemconfig(vis_grid[B][A],fill='red')
                             break
                 if theta%45 == 0:
                     th30 = ((rad+math.pi)%(2.0*math.pi))-math.pi
@@ -417,9 +421,9 @@ class robot:
                                         elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],4)
                                         elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2)
                                         #cv.itemconfig(vis_grid[B][A],fill='red')
-                        if self.map_arr[X][Y]>1: cv.itemconfig(vis_grid[B][A],fill='red')
-                        elif self.map_arr[X][Y]<1: cv.itemconfig(vis_grid[Y][X],fill='black')
-                        elif self.map_arr[X][Y]==1: cv.itemconfig(vis_grid[Y][X],fill='white')
+                        #if self.map_arr[X][Y]>1: cv.itemconfig(vis_grid[B][A],fill='red')
+                        #elif self.map_arr[X][Y]<1: cv.itemconfig(vis_grid[Y][X],fill='black')
+                        #elif self.map_arr[X][Y]==1: cv.itemconfig(vis_grid[Y][X],fill='white')
 
 
     def find(self):
