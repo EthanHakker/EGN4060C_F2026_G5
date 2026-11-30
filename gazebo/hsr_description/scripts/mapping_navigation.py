@@ -200,7 +200,7 @@ def h(dx,dy):
     return math.sqrt(2)*min(abs(dx),abs(dy))+abs(dx-dy)
 
 map_arr = [[0 for n in range(size*detail)] for m in range(size*detail)]
-nav_arr = [[0 for n in range(size*detail)] for m in range(size*detail)]
+nav_arr = [[1 for n in range(size*detail)] for m in range(size*detail)]
 
 
 
@@ -268,13 +268,13 @@ class robot:
             self.node.spin_for(0.2, during=lambda: self.node.cmd.publish(tw))          # ROS
             rs = self.node.last["/scan"].ranges
             for r in range(len(rs)):
-                if rs[r]<0.3: rs[r] = 10.0
+                if rs[r]<0.27: rs[r] = 10.0
             minr = min(rs)
-            if minr <0.5:
+            if minr <0.333
                 print("too close")
                 tw.linear.x = -self.v
                 self.node.spin_for(0.4, during=lambda: self.node.cmd.publish(tw))
-                self.nd = 1024
+                if nd!=1: self.nd = 1024
                 break
         self.v = 0.0
         tw.linear.x = self.v
@@ -401,16 +401,23 @@ class robot:
                         map_val = self.map_arr[X][Y]
                         nav_val = self.nav_arr[X][Y]
                         if map_val==1 and nav_val==0:
-                            self.nav_arr[X][Y] = 1
-                            cv.itemconfig(vis_grid[Y][X],fill='white')
-                        elif map_val>3:
-                            for a in range(5):
-                                for b in range(5):
-                                    if abs(a-2)+abs(b-2)<=2:
-                                        A=int(max(0,min(size*detail-1,X+a-2)))
-                                        B=int(max(0,min(size*detail-1,Y+b-2)))
-                                        self.nav_arr[A][B] = -1
-                                        cv.itemconfig(vis_grid[B][A],fill='red')
+                            self.nav_arr[X][Y] = max(self.nav_arr[X][Y],1)
+                            #cv.itemconfig(vis_grid[Y][X],fill='white')
+                        elif map_val>1:
+                            for a in range(9):
+                                for b in range(9):
+                                    dab = abs(a-4)+abs(b-4)
+                                    if dab<=2:
+                                        A=int(max(0,min(size*detail-1,X+a-4)))
+                                        B=int(max(0,min(size*detail-1,Y+b-4)))
+                                        if dab==0: self.nav_arr[A][B] = 10000
+                                        elif dab==1: self.nav_arr[A][B] = max(self.nav_arr[A][B],256)
+                                        elif dab==2: self.nav_arr[A][B] = max(self.nav_arr[A][B],32
+                                        elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],4
+                                        elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2
+                                        #cv.itemconfig(vis_grid[B][A],fill='red')
+                        if self.nav_arr[X][Y]<1000: cv.itemconfig(vis_grid[Y][X],fill='white')
+                        else: cv.itemconfig(vis_grid[B][A],fill='red')
 
 
     def find(self):
@@ -420,57 +427,57 @@ class robot:
         while s<size*detail:
             X = max(1,min(size*detail-2,x+s))
             Y = max(1,min(size*detail-2,y))
-            if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+            if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
             X = max(1,min(size*detail-2,x-s))
             Y = max(1,min(size*detail-2,y))
-            if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+            if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
             X = max(1,min(size*detail-2,x))
             Y = max(1,min(size*detail-2,y+s))
-            if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+            if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
             X = max(1,min(size*detail-2,x))
             Y = max(1,min(size*detail-2,y-s))
-            if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+            if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
             for n in range(s-1):
                 X = max(1,min(size*detail-2,x-s+n+1))
                 Y = max(1,min(size*detail-2,y+n+1))
-                if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+                if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
                 X = max(1,min(size*detail-2,x-s+n+1))
                 Y = max(1,min(size*detail-2,y-n-1))
-                if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+                if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
                 X = max(1,min(size*detail-2,x+s-n-1))
                 Y = max(1,min(size*detail-2,y+n+1))
-                if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+                if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
                 X = max(1,min(size*detail-2,x+s-n-1))
                 Y = max(1,min(size*detail-2,y-n-1))
-                if self.nav_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
+                if self.map_arr[X][Y]==0 and self.closest(X, Y): return [X,Y]
             s+=1
         s=1
         while s<size*detail:
             X = max(1,min(size*detail-2,x+s))
             Y = max(1,min(size*detail-2,y))
-            if self.nav_arr[X][Y]==0: return [X,Y]
+            if self.map_arr[X][Y]==0: return [X,Y]
             X = max(1,min(size*detail-2,x-s))
             Y = max(1,min(size*detail-2,y))
-            if self.nav_arr[X][Y]==0: return [X,Y]
+            if self.map_arr[X][Y]==0: return [X,Y]
             X = max(1,min(size*detail-2,x))
             Y = max(1,min(size*detail-2,y+s))
-            if self.nav_arr[X][Y]==0: return [X,Y]
+            if self.map_arr[X][Y]==0: return [X,Y]
             X = max(1,min(size*detail-2,x))
             Y = max(1,min(size*detail-2,y-s))
-            if self.nav_arr[X][Y]==0: return [X,Y]
+            if self.map_arr[X][Y]==0: return [X,Y]
             for n in range(s-1):
                 X = max(1,min(size*detail-2,x-s+n+1))
                 Y = max(1,min(size*detail-2,y+n+1))
-                if self.nav_arr[X][Y]==0: return [X,Y]
+                if self.map_arr[X][Y]==0: return [X,Y]
                 X = max(1,min(size*detail-2,x-s+n+1))
                 Y = max(1,min(size*detail-2,y-n-1))
-                if self.nav_arr[X][Y]==0: return [X,Y]
+                if self.map_arr[X][Y]==0: return [X,Y]
                 X = max(1,min(size*detail-2,x+s-n-1))
                 Y = max(1,min(size*detail-2,y+n+1))
-                if self.nav_arr[X][Y]==0: return [X,Y]
+                if self.map_arr[X][Y]==0: return [X,Y]
                 X = max(1,min(size*detail-2,x+s-n-1))
                 Y = max(1,min(size*detail-2,y-n-1))
-                if self.nav_arr[X][Y]==0: return [X,Y]
+                if self.map_arr[X][Y]==0: return [X,Y]
             s+=1
         #print("no more")
         return [-1,-1]
@@ -508,10 +515,10 @@ class robot:
                         X = cur.x-1+a
                         Y = cur.y-1+b
                         if X>=0 and X<size*detail and Y>=0 and Y<size*detail:
-                            if self.nav_arr[X][Y]>=0:
-                                dg = 1
+                            if self.nav_arr[X][Y]>0:
+                                dg = self.nav_arr[X][Y]
                                 brk = 0
-                                if a!=1 and b!=1: dg = math.sqrt(2)
+                                if a!=1 and b!=1: dg += math.sqrt(2)-1
                                 for nd in opn:
                                     if X==nd.x and Y==nd.y:
                                         if cur.g+dg<nd.g:
@@ -532,7 +539,7 @@ class robot:
                                 if brk==1: continue
                                 newn = A_node(X, Y, cur, cur.g+dg, h(x1-X,y1-Y))
                                 
-                                if (newn.x==x1 and newn.y==y1) or nav_arr[newn.x][newn.y]==0:
+                                if (newn.x==x1 and newn.y==y1) or self.map_arr[newn.x][newn.y]==0:
                                     pth = newn.path()
                                     for nd in opn:
                                         #cv.delete(nd.line)
