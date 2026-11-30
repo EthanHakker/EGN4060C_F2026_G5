@@ -414,9 +414,9 @@ class robot:
                                         B=int(max(0,min(size*detail-1,Y+b-4)))
                                         if dab==0: self.nav_arr[A][B] = 10000
                                         elif dab==1: self.nav_arr[A][B] = max(self.nav_arr[A][B],256)
-                                        elif dab==2: self.nav_arr[A][B] = max(self.nav_arr[A][B],32
-                                        elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],4
-                                        elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2
+                                        elif dab==2: self.nav_arr[A][B] = max(self.nav_arr[A][B],32)
+                                        elif dab==3: self.nav_arr[A][B] = max(self.nav_arr[A][B],4)
+                                        elif dab==4: self.nav_arr[A][B] = max(self.nav_arr[A][B],2)
                                         #cv.itemconfig(vis_grid[B][A],fill='red')
                         if self.nav_arr[X][Y]<1000: cv.itemconfig(vis_grid[Y][X],fill='white')
                         else: cv.itemconfig(vis_grid[B][A],fill='red')
