@@ -272,6 +272,8 @@ class robot:
             minr = min(rs)
             if minr <0.5:
                 print("too close")
+                tw.linear.x = -self.v
+                self.node.spin_for(0.4, during=lambda: self.node.cmd.publish(tw))
                 self.nd = 1024
                 break
         self.v = 0.0
