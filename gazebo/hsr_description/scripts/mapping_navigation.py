@@ -305,9 +305,9 @@ class robot:
         if d_o>math.pi: d_o-=2.0*math.pi
 
         tw = Twist()                                                                   # ROS
-        if abs(d_o)>0.05:
+        if abs(d_o)>0.04:
             print("turning - d_o: ", d_o)
-            while abs(d_o)>0.1:
+            while abs(d_o)>0.04:
                 tw.angular.z = d_o/abs(d_o)
                 tw.linear.x = 0.0
                 #n.cmd.publish(tw)
