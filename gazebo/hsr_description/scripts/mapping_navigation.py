@@ -501,12 +501,19 @@ class robot:
         return [-1,-1]
 
     def closest(self, x, y):
-        if True: return True
-        choose = True
-        d = h(x-self.x, y-self.y)
-        for R in Rs:
-            if h(x-R.x, y-R.y)<d: choose = False
-        return choose
+        total = 0
+        for a in range(5):
+            for b in range(5):
+                temp_v = self.map_arr[x+a-2][y+b-2]
+                if temp_v>1: return False
+                total += temp_v
+        if total>10: return True
+        return False
+        #choose = True
+        #d = h(x-self.x, y-self.y)
+        #for R in Rs:
+        #    if h(x-R.x, y-R.y)<d: choose = False
+        #return choose
 
     def A_star(self, x1, y1):
         if x1<0 or y1<0: return [[x0, y0]]
