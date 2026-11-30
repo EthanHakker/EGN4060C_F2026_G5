@@ -654,7 +654,7 @@ class Smoke(Node):
         super().__init__(node_name, parameter_overrides=[
             rclpy.parameter.Parameter("use_sim_time", rclpy.Parameter.Type.BOOL, True)])
         self.last = {}
-        for topic, typ, qos in [(topic_pref+"/joint_states", JointState, 10), ("/odom", Odometry, 10),
+        for topic, typ, qos in [(topic_pref+"/joint_states", JointState, 10), (topic_pref+"/odom", Odometry, 10),
                                 (topic_pref+"/scan", LaserScan, qos_profile_sensor_data),
                                 (topic_pref+"/front_range/scan", LaserScan, qos_profile_sensor_data),
                                 (topic_pref+"/camera/image_raw", Image, qos_profile_sensor_data),
