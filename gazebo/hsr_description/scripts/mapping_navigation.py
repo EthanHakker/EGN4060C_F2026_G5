@@ -650,8 +650,8 @@ class robot:
 # ------------ Everything else ------------ #
 
 class Smoke(Node):
-    def __init__(self, topic_pref):
-        super().__init__("hsr_smoke_test", parameter_overrides=[
+    def __init__(self, topic_pref, node_name):
+        super().__init__(node_name, parameter_overrides=[
             rclpy.parameter.Parameter("use_sim_time", rclpy.Parameter.Type.BOOL, True)])
         self.last = {}
         for topic, typ, qos in [(topic_pref+"/joint_states", JointState, 10), ("/odom", Odometry, 10),
@@ -710,9 +710,9 @@ def main():
     save = sys.argv[sys.argv.index("--save-image") + 1] if "--save-image" in sys.argv else None
     
     rclpy.init()
-    n = Smoke('/hsr_1')
-    n2 = Smoke('/hsr_2')
-    n3 = Smoke('/hsr_3')
+    n = Smoke('/hsr_1',"R1")
+    n2 = Smoke('/hsr_2',"R2")
+    n3 = Smoke('/hsr_3',"R3")
     results = []
 
     '''
