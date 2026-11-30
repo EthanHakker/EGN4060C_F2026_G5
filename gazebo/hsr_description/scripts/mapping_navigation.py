@@ -264,7 +264,7 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for((du)/v, during=lambda: self.node.cmd.publish(tw))
+        self.node.spin_for((du)/v, during=lambda: self.node.cmd.publish(tw))          # ROS
         self.v = 0.0
         tw.linear.x = self.v
         self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(tw))
@@ -280,13 +280,13 @@ class robot:
         print("angle: ", self.o)
 
         #self.get_pos()
-        o0 = self.node.last["/odom"]
+        o0 = self.node.last["/odom"]                                                   # ROS
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
         self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
-        tw = Twist()
+        tw = Twist()                                                                   # ROS
         if abs(d_o)>0.05:
             print("turning - d_o: ", d_o)
             while abs(d_o)>0.1:
@@ -299,7 +299,7 @@ class robot:
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
-            self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
+            self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))      # ROS
         
         
     def goto(self, x, y):
@@ -339,7 +339,7 @@ class robot:
         #for n in range(self.vision*5):
         #    if self.val_dist(n*0.2,o)==1: return n*0.2
         #return 0
-        s = self.node.last["/scan"]
+        s = self.node.last["/scan"]                                                     # ROS
         dist = s.ranges[int(math.degrees((o-math.pi)%(2*math.pi)))]
         if dist>self.vision or dist<0.3: return 0.0
         return dist
@@ -367,9 +367,9 @@ class robot:
                             break
                 if theta%45 == 0:
                     th30 = ((rad+math.pi)%(2.0*math.pi))-math.pi
-                    self.node.spin_for(4.0, during=lambda: self.node.pan.publish(Float64(data=(th30))))
+                    self.node.spin_for(4.0, during=lambda: self.node.pan.publish(Float64(data=(th30))))       # ROS
             
-                    im = self.node.last["/camera/image_raw"]
+                    im = self.node.last["/camera/image_raw"]                                                  # ROS
 
                     bridge = CvBridge()
 
@@ -379,52 +379,6 @@ class robot:
 
                     if cnn_out==0: print("no one found")
                     else: print("person found at pos: (",self.x-0.5*size,", ",self.y-0.5*size,") at angle: ", self.o_true+rad)
-            
-                
-        #cv.update()
-        '''
-        self.o = (self.o+math.pi)%(2.0*math.pi)
-        self.o_true = yaw_of(self.node.last["/odom"])
-        d_o = ((self.o-self.o_true)%(2.0*math.pi))
-        if d_o>math.pi: d_o-=2.0*math.pi
-
-        tw = Twist()
-        if abs(d_o)>0.1:
-            print("turning - d_o: ", d_o)
-            while abs(d_o)>0.1:
-                tw.angular.z = d_o/abs(d_o)
-                tw.linear.x = 0.0
-                #n.cmd.publish(tw)
-                self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
-                self.o_true = yaw_of(self.node.last["/odom"])
-                d_o = ((self.o-self.o_true)%(2.0*math.pi))
-                if d_o>math.pi: d_o-=2.0*math.pi
-            print("stopping spin")
-            self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(Twist()))
-        self.o_true = yaw_of(self.node.last["/odom"])
-        
-            
-        for theta in range(360):
-            if True: #not (theta<=20 and theta>=16):
-                rad = (theta)*math.pi/180
-                curD = self.dist(self.o_true+(theta+0)*math.pi/180)
-                #print("dist at",theta,"is: ",curD)
-                for n in range(int(curD*detail)):
-                    map_val = self.map_dist(n/detail,rad)
-                    if map_val==-1: break
-                    temp_val = 0
-                    if n==int(curD*detail)-1: temp_val = 1
-                    
-                    if map_val==0:
-                        if temp_val==0: self.map_add(n/detail,rad, 1)
-                        else:
-                            self.map_add(n/detail,rad, 2)
-                            break
-                    else:
-                        if temp_val!=0:
-                            self.map_add(n/detail,rad, map_val+1)
-                            break
-        '''
     
     def update_nav(self):
         for n in range(int(self.vision*2*detail)):
@@ -519,7 +473,6 @@ class robot:
         return choose
 
     def A_star(self, x1, y1):
-        #time_arr = [0, 0, 0, 0]
         if x1<0 or y1<0: return [[x0, y0]]
         ni=1
         x0 = round(self.x*detail)
@@ -527,7 +480,6 @@ class robot:
         opn = [A_node(x0,y0,None, 0, h(x1-x0,y1-y0))]
         clsd = []
         while len(opn)!=0:
-            #t0 = time.time()
             cur = opn[0]
             N = 0
             M = size*size*detail*detail
@@ -539,8 +491,6 @@ class robot:
             clsd.append(cur)
             opn.pop(N)
             
-            #time_arr[0] += time.time()-t0
-            
             for a in range(3):
                 for b in range(3):
                     if a!=1 or b!=1:
@@ -548,7 +498,6 @@ class robot:
                         Y = cur.y-1+b
                         if X>=0 and X<size*detail and Y>=0 and Y<size*detail:
                             if self.nav_arr[X][Y]>=0:
-                                #t0 = time.time()
                                 dg = 1
                                 brk = 0
                                 if a!=1 and b!=1: dg = math.sqrt(2)
@@ -571,9 +520,6 @@ class robot:
                                     
                                 if brk==1: continue
                                 newn = A_node(X, Y, cur, cur.g+dg, h(x1-X,y1-Y))
-
-                                #time_arr[1] += time.time()-t0
-                                #t0 = time.time()
                                 
                                 if (newn.x==x1 and newn.y==y1) or nav_arr[newn.x][newn.y]==0:
                                     pth = newn.path()
@@ -585,14 +531,10 @@ class robot:
                                         del nd
                                     opn.clear()
                                     clsd.clear()
-                                    #for tv in range(len(time_arr)): time_arr[tv] /= ni
-                                    #print(time_arr+[ni])
+
                                     return pth
                                 opn.append(newn)
                                 #cv.coords(newn.line, [((newn.x+0.5)*usize, (newn.y+0.5)*usize), ((cur.x+0.5)*usize, (cur.y+0.5)*usize)])
-                                #time_arr[2] += time.time()-t0
-            #t0 = time.time()
-            #time_arr[3] += time.time()-t0
             ni+=1
         print("no path")
         self.done = True
@@ -617,13 +559,13 @@ class robot:
         #while 1:
         d_tr = 0
         n = self.node
-        pos = n.last["/current_pose"]
-        self.x = pos.world_x+0.5*size
-        self.y = pos.world_y+0.5*size
-        self.o_true = pos.yaw_deg*math.pi/180.0
-        #o0 = n.last["/odom"]
-        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        #pos = n.last["/current_pose"]
+        #self.x = pos.world_x+0.5*size
+        #self.y = pos.world_y+0.5*size
+        #self.o_true = pos.yaw_deg*math.pi/180.0 
+        o0 = n.last["/odom"]                                                                     # ROS
+        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
@@ -658,21 +600,7 @@ class robot:
                 #    self.t_r = 0
                 #    self.v = 0.0
                 #    self.nd = 0
-                    
-                #if self.t_r <= 0:    
-                #else:
-                #    d = self.dist()
-                #    dl = self.dist(-0.5*math.pi)
-                #    dr = self.dist(0.5*math.pi)
-                #    if d!=0 and d<=3 or self.nav_dist(1,0)==0:
-                #        self.t_r = 0
-                #        self.v = 0.0
-                #        self.nd = 0
-                #    else:
-                #        #self.x+= math.cos(self.o)*self.v
-                #        #self.y+= math.sin(self.o)*self.v
-                #        d_tr = 1
-                #        #self.t_r -= 1
+                
         else:
             if remap == 0: remap = self.ID
             self.nd = 0
@@ -700,38 +628,17 @@ class robot:
                     self.nd += 1
                     self.mode = 0
                     
-        pos = n.last["/current_pose"]
-        self.x = pos.world_x+0.5*size
-        self.y = pos.world_y+0.5*size
-        self.o_true = pos.yaw_deg*math.pi/180.0
-        #o0 = n.last["/odom"]
-        #self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        #self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        #pos = n.last["/current_pose"]
+        #self.x = pos.world_x+0.5*size
+        #self.y = pos.world_y+0.5*size
+        #self.o_true = pos.yaw_deg*math.pi/180.0
+        o0 = n.last["/odom"]                                                                    # ROS
+        self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
+        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
         self.compute_shape()
-
-        #tw = Twist()
-        #if abs(d_o)>0.1:
-        #    print("turning - d_o: ", d_o)
-        #    while abs(d_o)>0.1:
-        #        tw.angular.z = d_o/abs(d_o)
-        #        tw.linear.x = 0.0
-        #        #n.cmd.publish(tw)
-        #        n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
-        #        self.o_true = yaw_of(n.last["/odom"])
-        #        d_o = ((self.o-self.o_true)%(2.0*math.pi))
-        #        if d_o>math.pi: d_o-=2.0*math.pi
-        #    print("stopping spin")
-        #    n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
-        #    
-        #else:
-        #    tw.angular.z = 0.0
-        #    tw.linear.x = self.v
-        #    self.t_r -= d_tr
-        #    #n.cmd.publish(tw)
-        #    n.spin_for(0.05, during=lambda: n.cmd.publish(tw))
 
 
 
@@ -760,107 +667,7 @@ class Smoke(Node):
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL
         )
-        '''
-        self.path_sub = self.create_subscription(
-            Path,
-            '/planned_path',
-            self.path_callback,
-            path_qos
-        )
         
-        self.vel_pub = self.create_publisher(
-            Twist,
-            '/cmd_vel',
-            qos_profile=10
-        )
-
-        self.goal_reached_pub = self.create_publisher(Bool, '/goal_reached', 10)
-        self.goal_completed = True
-
-        self.rate = self.create_rate(10)
-
-        self.waypoints = []
-        self.current_idx = 0
-        self.control_timer = self.create_timer(0.05, self.control_loop)  # 20 Hz
-
-        self.tf_buffer = Buffer()
-        self.tf_listenner = TransformListener(self.tf_buffer, self)
-
-        self.Kp_linear = 0.8
-        self.Kp_angular = 1.2
-
-    def path_callback(self, msg: Path):
-        # Extract (x, y) coordinates from PoseStamped array
-        self.waypoints = [
-            (p.pose.position.x, p.pose.position.y) for p in msg.poses
-        ]
-        self.current_idx = 0
-        self.goal_completed = False
-        self.get_logger().info(f'Received new path with {len(self.waypoints)} goals.')
-
-    def control_loop(self):
-        if not self.waypoints or self.current_idx >= len(self.waypoints):
-            self.stop()
-            if not self.goal_completed:
-                msg = Bool()
-                msg.data = True
-                self.goal_reached_pub.publish(msg)
-                self.goal_completed = True
-            return
-
-        target_x, target_y = self.waypoints[self.current_idx]
-        pose = self.get_current_robot_pose('map', 'baselink')
-        if pose is None:
-            pose = self.get_current_robot_pose('map', 'base_link')
-        if pose is None:
-            pose = self.get_current_robot_pose('map', 'base_link')
-        if pose is None:
-            pose = self.get_current_robot_pose('map', 'base_link')
-        x, y, yaw_deg = pose    
-        distance_to_goal = sqrt((target_x - x)**2 + (target_y - y)**2)
-        desired_angle = atan2(target_y - y, target_x - x)
-        desired_angle_deg = math.degrees(desired_angle)
-        error_deg = (desired_angle_deg - yaw_deg + 180.0) % 360.0 - 180.0
-        if distance_to_goal < 0.15:
-            self.current_idx = self.current_idx + 1
-        else:
-            move_cmd = Twist()
-            # TODO: Calculate the linear velocity based on the distance error
-            heading_scale = max(0.0, math.cos(math.radians(error_deg)))
-            move_cmd.linear.x = distance_to_goal * self.Kp_linear * heading_scale
-
-            # TODO: Calculate the angular velocity based on the angle error
-            move_cmd.angular.z = radians(error_deg) * self.Kp_angular
-
-            # Limit the velocities for safety (max linear and angular speed)
-            move_cmd.linear.x = max(0.0, min(move_cmd.linear.x, 0.3))  # Max linear speed: 0.3 m/s
-            move_cmd.angular.z = max(-0.5, min(move_cmd.angular.z, 0.5))  # Max angular speed: 0.2rad/s
-
-            # Publish the velocity command to move the robot
-            self.vel_pub.publish(move_cmd)
-            self.get_logger().info(f"linear velocity: {move_cmd.linear.x}")
-            self.get_logger().info(f"angular velocity: {move_cmd.angular.z}") 
-
-
-    def get_current_robot_pose(self, target_frame='map', source_frame='base_link'):
-        try:
-            t = self.tf_buffer.lookup_transform(
-                target_frame,
-                source_frame,
-                rclpy.time.Time(),
-                timeout=rclpy.duration.Duration(seconds=0.2)
-            )
-
-            x = t.transform.translation.x 
-            y = t.transform.translation.y
-
-            q = t.transform.rotation
-            yaw_deg = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_euler('zyx',degrees=True)[0]
-            return x, y, yaw_deg    
-        except TransformException as ex:
-            self.get_logger().warn(f'Could not get transform: {ex}')
-            return None
-    '''
     def stop(self):
         stop_cmd = Twist()
         stop_cmd.linear.x = 0.0
@@ -939,66 +746,14 @@ def main():
     if save:
         print(f"       saved camera frame: {save}" if write_png(save, im) else "       (could not save image)")
 
-    # --- drive forward
-    '''
-    o0 = n.last["/odom"]
-    x0, y0 = o0.pose.pose.position.x, o0.pose.pose.position.y
-
-    tw = Twist()
-    tw.linear.x = 0.3
-
-    n.spin_for(3.0, during=lambda: n.cmd.publish(tw))
-    js = n.last["/joint_states"]
-    wv = {nm: v for nm, v in zip(js.name, js.velocity)}
-
-    n.cmd.publish(Twist())
-    n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
-
-    o1 = n.last["/odom"]
-    d = math.hypot(o1.pose.pose.position.x - x0, o1.pose.pose.position.y - y0)
-
-    wheel_w = [wv.get(j, 0) for j in sorted(EXPECTED_JOINTS - {"camera_pan_joint"})]
-    check("Drive forward 0.3 m/s x 3 s", 0.6 < d < 1.0 and all(w > 2.0 for w in wheel_w),
-          f"odom moved {d:.2f} m; wheel speeds {[round(w, 2) for w in wheel_w]} rad/s (expect ~4.0)")
-
-    # --- rotate in place
-    yaw0 = yaw_of(n.last["/odom"])
-    p0 = n.last["/odom"].pose.pose.position
     
-    tw = Twist()
-    tw.angular.z = 1.0
-    
-    n.spin_for(3.0, during=lambda: n.cmd.publish(tw))
-    js = n.last["/joint_states"]
-    wv = {nm: v for nm, v in zip(js.name, js.velocity)}
-    
-    n.cmd.publish(Twist())
-    n.spin_for(1.5, during=lambda: n.cmd.publish(Twist()))
-    
-    o2 = n.last["/odom"]
-    dyaw = math.degrees((yaw_of(o2) - yaw0 + math.pi) % (2 * math.pi) - math.pi)
-    
-    drift = math.hypot(o2.pose.pose.position.x - p0.x, o2.pose.pose.position.y - p0.y)
-    
-    lr = (wv["front_left_wheel_joint"], wv["front_right_wheel_joint"])
-    check("Rotate in place 1 rad/s x 3 s", lr[0] < -0.5 and lr[1] > 0.5 and abs(dyaw) > 60 and drift < 0.10,
-          f"odom yaw change {dyaw:.0f} deg, position drift {drift*100:.1f} cm, "
-          f"left/right wheel {lr[0]:.2f}/{lr[1]:.2f} rad/s (opposite signs)")
-    
-    # --- camera pan
-    for target in (1.5708, -1.0, 0.0):
-        n.spin_for(4.0, during=lambda: n.pan.publish(Float64(data=target)))
-        js = n.last["/joint_states"]
-        pos = dict(zip(js.name, js.position))["camera_pan_joint"]
-        check(f"Camera pan to {target:+.2f} rad", abs(pos - target) < 0.05, f"reached {pos:+.3f} rad")
-    '''
     tf_buffer = Buffer()
     
     o2 = n.last["/odom"]
     
     print(f"\n{sum(results)}/{len(results)} checks passed")
     print("engaging mapping mode")
-    R = robot(1,0.0,0.0,yaw_of(o2),8.0,n,tf_buffer)
+    R = robot(1,0.0,0.0,yaw_of(o2),8.0,n,tf_buffer)                                  # robot initialisation
     while 1:
         R.map()
         cv.tag_lower("wall")
