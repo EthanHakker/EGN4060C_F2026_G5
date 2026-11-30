@@ -264,7 +264,13 @@ class robot:
         tw = Twist()
         tw.angular.z = 0.0
         tw.linear.x = self.v
-        self.node.spin_for((du)/v, during=lambda: self.node.cmd.publish(tw))          # ROS
+        for tfd in range(int(5*(du)/v)):
+            self.node.spin_for(0.2, during=lambda: self.node.cmd.publish(tw))          # ROS
+            rs = self.node.last["/scan"].ranges
+            for r in range(len(rs)):
+                if rs[r]<0.3: rs[r] = 10.0
+            minr = min(rs)
+            if minr <0.5: break
         self.v = 0.0
         tw.linear.x = self.v
         self.node.spin_for(1.5, during=lambda: self.node.cmd.publish(tw))
