@@ -205,7 +205,7 @@ nav_arr = [[0 for n in range(size*detail)] for m in range(size*detail)]
 
 
 class robot:
-    def __init__(self, ID, x, y, orientation, vision, node, tf_buffer):
+    def __init__(self, ID, x, y, orientation, vision, node, tf_buffer, topic):
         self.ID = ID
         self.x = x
         self.y = y
@@ -213,6 +213,7 @@ class robot:
         self.o_true = 0
         self.vision = vision
         self.node = node
+        self.topic = topic
         self.v = 0.0
         self.t_r = 0
         self.pth = []
@@ -280,9 +281,9 @@ class robot:
         print("angle: ", self.o)
 
         #self.get_pos()
-        o0 = self.node.last["/odom"]                                                   # ROS
+        o0 = self.node.last[self.topic+"/odom"]                                                   # ROS
         self.x, self.y = o0.pose.pose.position.x+10.0, o0.pose.pose.position.y+10.0
-        self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
+        self.o_true = (yaw_of(self.node.last[self.topic+"/odom"]))%(2.0*math.pi)
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
 
@@ -295,7 +296,7 @@ class robot:
                 #n.cmd.publish(tw)
                 self.node.spin_for(0.05, during=lambda: self.node.cmd.publish(tw))
                 #self.get_pos()
-                self.o_true = (yaw_of(self.node.last["/odom"]))%(2.0*math.pi)
+                self.o_true = (yaw_of(self.node.last[self.topic+"/odom"]))%(2.0*math.pi)
                 d_o = ((self.o-self.o_true)%(2.0*math.pi))
                 if d_o>math.pi: d_o-=2.0*math.pi
             print("stopping spin")
@@ -339,7 +340,7 @@ class robot:
         #for n in range(self.vision*5):
         #    if self.val_dist(n*0.2,o)==1: return n*0.2
         #return 0
-        s = self.node.last["/scan"]                                                     # ROS
+        s = self.node.last[self.topic+"/scan"]                                                     # ROS
         dist = s.ranges[int(math.degrees((o-math.pi)%(2*math.pi)))]
         if dist>self.vision or dist<0.3: return 0.0
         return dist
@@ -369,7 +370,7 @@ class robot:
                     th30 = ((rad+math.pi)%(2.0*math.pi))-math.pi
                     self.node.spin_for(4.0, during=lambda: self.node.pan.publish(Float64(data=(th30))))       # ROS
             
-                    im = self.node.last["/camera/image_raw"]                                                  # ROS
+                    im = self.node.last[self.topic+"/camera/image_raw"]                                                  # ROS
 
                     bridge = CvBridge()
 
@@ -563,9 +564,9 @@ class robot:
         #self.x = pos.world_x+0.5*size
         #self.y = pos.world_y+0.5*size
         #self.o_true = pos.yaw_deg*math.pi/180.0 
-        o0 = n.last["/odom"]                                                                     # ROS
+        o0 = n.last[self.topic+"/odom"]                                                                     # ROS
         self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        self.o_true = (yaw_of(n.last[self.topic+"/odom"]))%(2.0*math.pi)
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
@@ -632,9 +633,9 @@ class robot:
         #self.x = pos.world_x+0.5*size
         #self.y = pos.world_y+0.5*size
         #self.o_true = pos.yaw_deg*math.pi/180.0
-        o0 = n.last["/odom"]                                                                    # ROS
+        o0 = n.last[self.topic+"/odom"]                                                                    # ROS
         self.x, self.y = o0.pose.pose.position.x+0.5*size, o0.pose.pose.position.y+0.5*size
-        self.o_true = (yaw_of(n.last["/odom"]))%(2.0*math.pi)
+        self.o_true = (yaw_of(n.last[self.topic+"/odom"]))%(2.0*math.pi)
         #self.get_pos()
         d_o = ((self.o-self.o_true)%(2.0*math.pi))
         if d_o>math.pi: d_o-=2.0*math.pi
@@ -707,7 +708,13 @@ def write_png(path, img):
 
 def main():
     save = sys.argv[sys.argv.index("--save-image") + 1] if "--save-image" in sys.argv else None
-    rclpy.init(); n = Smoke(); results = []
+    
+    rclpy.init()
+    n = Smoke()
+    n2 = Smoke()
+    n3 = Smoke()
+    results = []
+    
     def check(name, ok, detail):
         results.append(ok); print(f"[{'PASS' if ok else 'FAIL'}] {name}: {detail}", flush=True)
 
@@ -748,18 +755,22 @@ def main():
 
     
     tf_buffer = Buffer()
-    
-    o2 = n.last["/odom"]
+    tf_buffer2 = Buffer()
+    tf_buffer3 = Buffer()
     
     print(f"\n{sum(results)}/{len(results)} checks passed")
     print("engaging mapping mode")
-    R = robot(1,0.0,0.0,yaw_of(o2),8.0,n,tf_buffer)                                  # robot initialisation
+    R = robot(1,0.0,0.0,0.0,8.0,n,tf_buffer,'/hsr_1')                                  # robot initialisation
+    R2 = robot(1,1.5,0.0,0.0,8.0,n2,tf_buffer2,'/hsr_1')
+    R3 = robot(1,-1.5,0.0,0.0,8.0,n2,tf_buffer3,'/hsr_1')
     while 1:
         R.map()
+        R2.map()
+        R3.map()
         cv.tag_lower("wall")
         cv.tag_lower("back")
         cv.update()
-        if R.done: break
+        if R.done and R2.done and R3.done: break
     while 1: cv.update()
     
     n.destroy_node(); rclpy.shutdown()
