@@ -650,19 +650,19 @@ class robot:
 # ------------ Everything else ------------ #
 
 class Smoke(Node):
-    def __init__(self):
+    def __init__(self, topic_pref):
         super().__init__("hsr_smoke_test", parameter_overrides=[
             rclpy.parameter.Parameter("use_sim_time", rclpy.Parameter.Type.BOOL, True)])
         self.last = {}
-        for topic, typ, qos in [("/joint_states", JointState, 10), ("/odom", Odometry, 10),
-                                ("/scan", LaserScan, qos_profile_sensor_data),
-                                ("/front_range/scan", LaserScan, qos_profile_sensor_data),
-                                ("/camera/image_raw", Image, qos_profile_sensor_data),
-                                ("/camera/camera_info", CameraInfo, qos_profile_sensor_data),
-                                ("/current_pose", RobotPose, 10)]:
+        for topic, typ, qos in [(topic_pref+"/joint_states", JointState, 10), ("/odom", Odometry, 10),
+                                (topic_pref+"/scan", LaserScan, qos_profile_sensor_data),
+                                (topic_pref+"/front_range/scan", LaserScan, qos_profile_sensor_data),
+                                (topic_pref+"/camera/image_raw", Image, qos_profile_sensor_data),
+                                (topic_pref+"/camera/camera_info", CameraInfo, qos_profile_sensor_data),
+                                (topic_pref+"/current_pose", RobotPose, 10)]:
             self.create_subscription(typ, topic, lambda m, t=topic: self.last.__setitem__(t, m), qos)
-        self.cmd = self.create_publisher(Twist, "/cmd_vel", 10)
-        self.pan = self.create_publisher(Float64, "/camera_pan/cmd_pos", 10)
+        self.cmd = self.create_publisher(Twist, topic_pref+"/cmd_vel", 10)
+        self.pan = self.create_publisher(Float64, topic_pref+"/camera_pan/cmd_pos", 10)
         path_qos = QoSProfile(
             depth=1,
             reliability=ReliabilityPolicy.RELIABLE,
@@ -710,9 +710,9 @@ def main():
     save = sys.argv[sys.argv.index("--save-image") + 1] if "--save-image" in sys.argv else None
     
     rclpy.init()
-    n = Smoke()
-    n2 = Smoke()
-    n3 = Smoke()
+    n = Smoke('/hsr_1')
+    n2 = Smoke('/hsr_2')
+    n3 = Smoke('/hsr_3')
     results = []
 
     '''
